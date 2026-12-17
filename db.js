@@ -143,7 +143,7 @@
   function show(id) { ['#au-setup', '#au-login'].forEach(function (s) { $(s).hidden = s !== id; }); $('#auth').hidden = !id; }
   function msg(t, bad) { var m = $('#au-msg'); m.textContent = t || ''; m.className = bad ? 'bad' : 'mut'; }
   function connect(url, key) {
-    var inf = $('#au-info'); if (inf) inf.textContent = 'v5 • ' + url + ' • ' + key.slice(0, 14) + '…';
+    var inf = $('#au-info'); if (inf) inf.textContent = 'v6 • ' + url + ' • ' + key.slice(0, 14) + '…';
     sb = self.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
     return sb.auth.getSession().then(function (r) {
       session = r.data && r.data.session;
@@ -165,7 +165,7 @@
   function init() {
     if (!self.supabase) { show('#au-setup'); msg('تعذّر تحميل مكتبة Supabase. تأكد من الإنترنت ثم أعد تحميل الصفحة.', true); return; }
     var url = fixUrl(CFG.SUPABASE_URL || lsGet(LS_URL)), key = CFG.SUPABASE_ANON_KEY || lsGet(LS_KEY);
-    if (!url || !key) { show('#au-setup'); return; }
+    if (!url || !key) { show('#au-setup'); if (url) { $('#au-url').value = url; $('#au-url').closest('label').hidden = true; } return; }
     connect(url, key).catch(function (e) { console.error(e); show('#au-setup'); msg('بيانات الربط غير صحيحة.', true); });
   }
   document.addEventListener('DOMContentLoaded', function () {

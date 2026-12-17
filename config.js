@@ -1,3 +1,3 @@
 /* اختياري: ضع رابط مشروع Supabase ومفتاحه العام هنا ليعمل الربط تلقائياً على كل الأجهزة.
    إن تُركا فارغين، تطلب المنصة إدخالهما مرة واحدة على كل جهاز. */
-self.APP_CONFIG = { SUPABASE_URL: '', SUPABASE_ANON_KEY: '' };
+self.APP_CONFIG = { SUPABASE_URL: 'https://kdhgktubtkwamoldoymx.supabase.co', SUPABASE_ANON_KEY: '' };
