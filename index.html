@@ -97,6 +97,14 @@ section.v{display:none}section.v.on{display:grid;gap:16px}
   <div class="kpis" id="h-kpis"></div>
   <div class="card"><h2>المبيعات وصافي الربح — آخر 14 يوماً</h2><div class="chart" id="h-chart"></div>
     <div class="legend"><span><i style="background:var(--ink)"></i>المبيعات</span><span><i style="background:var(--acc)"></i>صافي الربح</span></div></div>
+  <div class="card" id="cl-card"><h2>إقفال اليوم وإرسال الملخص على واتساب</h2>
+    <div class="row"><label style="max-width:220px">اليوم<input type="date" id="cl-date"></label><button class="btn p" id="cl-make" type="button" style="flex:0 1 220px">تجهيز الملخص</button></div>
+    <div id="cl-box" hidden style="margin-top:12px" class="grid">
+      <label>الملخص (يمكنك تعديله قبل الإرسال)<textarea id="cl-text" rows="14" style="font-size:15px;line-height:1.6"></textarea></label>
+      <div class="row" id="cl-send"></div>
+      <small class="mut" id="cl-hint"></small>
+    </div>
+  </div>
   <div class="quick"><a class="btn p" href="#sales">+ تسجيل مبيعات اليوم</a><a class="btn" href="#expenses">+ إضافة مصروف</a><a class="btn" href="#cash">جرد الصندوق</a></div>
 </section>
 
@@ -185,6 +193,13 @@ section.v{display:none}section.v.on{display:grid;gap:16px}
 <!-- ================= الشراكة ================= -->
 <section class="v" id="v-partners">
   <h1 style="font-size:clamp(28px,5vw,40px)">الشراكة</h1>
+  <div class="card"><h2>أرقام واتساب لإرسال ملخص اليوم</h2>
+    <form id="wa-form" class="grid">
+      <div class="row"><label><span id="wa-l1">رقم المالك</span><input id="wa-1" type="tel" inputmode="tel" dir="ltr" placeholder="مثال: 22 33 44 55" maxlength="20"></label><label><span id="wa-l2">رقم الشريك</span><input id="wa-2" type="tel" inputmode="tel" dir="ltr" placeholder="مثال: 22 33 44 55" maxlength="20"></label></div>
+      <button class="btn" type="submit" id="wa-save">حفظ الأرقام</button>
+      <small class="mut">اكتب الرقم الموريتاني (8 أرقام)، ويُضاف إليه رمز البلد 222 تلقائياً. أو اكتبه كاملاً برمز بلد آخر. يمكن لأي منكما تغيير الرقمين في أي وقت.</small>
+    </form>
+  </div>
   <div class="card" id="p-dist-card">
     <div class="row" style="margin-bottom:12px"><h2 style="margin:0;flex:2 1 220px">توزيع الأرباح</h2><label style="max-width:220px">الشهر<input type="month" id="p-month"></label></div>
     <div id="p-dist"></div>
@@ -302,9 +317,9 @@ section.v{display:none}section.v.on{display:grid;gap:16px}
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=8"></script>
-<script src="db.js?v=8"></script>
-<script src="calc.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="db.js?v=9"></script>
+<script src="calc.js?v=9"></script>
 <script>
 {
 const C = self.Calc;
@@ -518,7 +533,13 @@ function kDiff() {
 
 /* ----- الشراكة ----- */
 let cfgFilled = false;
+function fillWa() {
+  const ps = partners(); $('#wa-l1').textContent = 'رقم ' + ps[0].name; $('#wa-l2').textContent = 'رقم ' + ps[1].name;
+  if (!$('#wa-form').contains(document.activeElement)) { $('#wa-1').value = ps[0].phone || ''; $('#wa-2').value = ps[1].phone || ''; }
+  $('#wa-form').querySelectorAll('input,button').forEach(e => e.disabled = !S.config);
+}
 function fillCfg() {
+  fillWa();
   const c = S.config, ps = partners();
   $('#w-p').innerHTML = ps.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join('');
   if (!cfgFilled || !$('#cfg-form').contains(document.activeElement)) {
@@ -536,6 +557,41 @@ function renderPartners() {
   const rows = S.withdrawals.slice().sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
   $('#w-list').innerHTML = rows.length ? '<table class="stack"><thead><tr><th>التاريخ</th><th>الشريك</th><th>المبلغ</th><th>ملاحظات</th><th>سجّله</th><th></th></tr></thead><tbody>' + rows.map(x =>
     '<tr' + (x.void ? ' class="mut"' : '') + '><td class="num">' + esc(x.date) + '</td><td>' + esc(pName(x.partner)) + (x.void ? ' <span class="tag v">ملغى</span>' : '') + '</td><td>' + MH(x.amount) + '</td><td>' + esc(x.note || '') + '</td><td>' + esc(who(x.by)) + '</td><td>' + (!x.void && me.owner ? '<button class="btn s d" data-vw="' + esc(x.id) + '">إلغاء</button>' : '') + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">لا توجد سحوبات.</div>';
+}
+
+/* ----- إقفال اليوم ----- */
+const waNum = v => { let d = String(v || '').replace(/\D/g, '').replace(/^00/, ''); if (d.length === 8) d = '222' + d; return d.length >= 9 ? d : ''; };
+function closeText(day) {
+  const s = C.summarize(DATA(), day, day, rawCats()), L = [];
+  const exps = S.expenses.filter(x => !x.void && x.date === day), wds = S.withdrawals.filter(x => !x.void && x.date === day);
+  const bal = S.config ? C.balance(DATA(), S.counts, S.config, day).balance : 0;
+  const cnt = S.counts.filter(k => !k.void && k.date === day).sort((a, b) => b.at - a.at)[0];
+  const by = new Set([...S.sales, ...exps, ...wds].filter(x => !x.void && x.date === day).map(x => x.by).filter(Boolean));
+  L.push('*إقفال يوم ' + day + '*', '');
+  L.push('*المبيعات:* ' + M(s.sales) + ' (' + s.count + ' وجبة)');
+  s.meals.forEach(m => L.push('  • ' + m.name + ' × ' + m.qty + ' = ' + N(m.sales)));
+  L.push('تكلفة الوجبات: ' + M(s.mealCost), 'الربح الإجمالي: ' + M(s.gross), '');
+  L.push('*المصروفات:* ' + M(s.allExpenses) + (s.rawPurchases ? ' (منها مواد خام ' + N(s.rawPurchases) + ')' : ''));
+  exps.forEach(x => L.push('  • ' + (x.name || x.category) + ': ' + N(x.amount)));
+  L.push('', '*صافي ربح اليوم: ' + M(s.net) + '*');
+  if (wds.length) { L.push('', '*السحوبات:*'); wds.forEach(x => L.push('  • ' + pName(x.partner) + ': ' + N(x.amount))); }
+  if (s.movesIn || s.movesOut) L.push('حركات أخرى: إدخال ' + N(s.movesIn) + ' • إخراج ' + N(s.movesOut));
+  L.push('', '*رصيد الصندوق آخر اليوم:* ' + M(bal));
+  if (cnt) L.push('الجرد الفعلي: ' + M(cnt.counted) + ' — ' + (cnt.diff < 0 ? 'عجز ' + N(-cnt.diff) : cnt.diff > 0 ? 'زيادة ' + N(cnt.diff) : 'مطابق'));
+  if (by.size) L.push('', 'سجّل العمليات: ' + [...by].map(i => S.names[i] || roleOf(i)).join('، '));
+  return L.join('\n');
+}
+function openWa(num) {
+  const t = encodeURIComponent($('#cl-text').value), a = document.createElement('a');
+  a.href = 'https://wa.me/' + (num ? num : '') + '?text=' + t; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+}
+function makeClose() {
+  const day = $('#cl-date').value || today(); $('#cl-text').value = closeText(day); $('#cl-box').hidden = false;
+  const ps = partners(), mine = me.owner ? 0 : 1, order = [1 - mine, mine];
+  const btns = order.map(i => ps[i]).filter(p => waNum(p.phone)).map(p => '<button type="button" class="btn p" data-wa="' + esc(waNum(p.phone)) + '">إرسال إلى ' + esc(p.name) + '</button>');
+  btns.push('<button type="button" class="btn" data-wa="">إرسال لجهة أخرى أو مجموعة</button>', '<button type="button" class="btn" id="cl-copy">نسخ</button>');
+  $('#cl-send').innerHTML = btns.join('');
+  $('#cl-hint').textContent = ps.some(p => waNum(p.phone)) ? '' : 'أضف رقمي واتساب من قسم «الشراكة» ليظهر زر الإرسال المباشر.';
 }
 
 /* ----- الوجبات ----- */
@@ -765,6 +821,7 @@ $('#p-month').addEventListener('change', renderPartners);
 $('#cfg-form').addEventListener('submit', e => { e.preventDefault(); guard($('#cf-save'), async () => {
   if (!me.owner) return;
   const ps = [{ id: 'p1', name: $('#cf-n1').value.trim(), pct: Number($('#cf-p1').value), capital: C.r2($('#cf-c1').value) }, { id: 'p2', name: $('#cf-n2').value.trim(), pct: Number($('#cf-p2').value), capital: C.r2($('#cf-c2').value) }];
+  ps.forEach((p, i) => { p.phone = (partners()[i] || {}).phone || ''; });
   const er = C.validatePartners(ps); if (!ps[0].name || !ps[1].name) er.push('أدخل اسمي الشريكين');
   if (!($('#cf-open').value !== '' && Number($('#cf-open').value) >= 0)) er.push('أدخل رصيد الصندوق الافتتاحي (صفر إن لم يوجد)');
   if (!$('#cf-start').value) er.push('أدخل تاريخ بدء العمل');
@@ -828,6 +885,21 @@ $('#l-import').addEventListener('change', e => { const f = e.target.files[0]; e.
   if (j.config) rows.push({ col: 'config', id: 'main', data: { ...j.config, ownerId: me.id } });
   const ok = await ask('استيراد نسخة احتياطية', '<p>سيتم استيراد ' + rows.length + ' سجلاً. السجلات الموجودة بنفس المعرّف تُستبدل، والباقي يبقى كما هو.</p>', false, 'استيراد');
   if (!ok) return; await self.AppDB.db().importAll(rows); toast('تم استيراد ' + rows.length + ' سجلاً.');
+}); });
+$('#cl-date').value = today();
+$('#cl-make').addEventListener('click', makeClose);
+$('#cl-date').addEventListener('change', () => { if (!$('#cl-box').hidden) makeClose(); });
+$('#cl-send').addEventListener('click', e => {
+  const w = e.target.closest('[data-wa]'); if (w) { openWa(w.dataset.wa); return; }
+  if (e.target.closest('#cl-copy')) { const t = $('#cl-text'); t.select(); try { navigator.clipboard ? navigator.clipboard.writeText(t.value).then(() => toast('تم نسخ الملخص.')) : (document.execCommand('copy'), toast('تم نسخ الملخص.')); } catch { toast('انسخه يدوياً من المربع.', true); } }
+});
+$('#wa-form').addEventListener('submit', e => { e.preventDefault(); guard($('#wa-save'), async () => {
+  if (!S.config) { toast('احفظ الإعدادات الأساسية أولاً.', true); return; }
+  const v1 = $('#wa-1').value.trim(), v2 = $('#wa-2').value.trim();
+  if ((v1 && !waNum(v1)) || (v2 && !waNum(v2))) { toast('الرقم غير صحيح: اكتب 8 أرقام، أو الرقم كاملاً برمز البلد.', true); return; }
+  const ps = partners().map((p, i) => ({ ...p, phone: [v1, v2][i] }));
+  await db.doc('config/main').set({ ...S.config, partners: ps, history: [...(S.config.history || []).slice(-50), { t: Date.now(), by: me.id || '', a: 'تعديل أرقام واتساب' }] });
+  toast('تم حفظ الأرقام.');
 }); });
 route(); boot();
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
