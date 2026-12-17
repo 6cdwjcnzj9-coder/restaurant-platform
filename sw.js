@@ -1,7 +1,7 @@
 /* يحفظ ملفات المنصة على الجهاز لتفتح بدون إنترنت. مع الاتصال تُجلب أحدث نسخة دائماً. */
-var CACHE = 'rp-shell-v9';
+var CACHE = 'rp-shell-v10';
 var SHELL = ['./', 'index.html', 'calc.js', 'db.js', 'config.js', 'manifest.webmanifest', 'apple-touch-icon.png', 'favicon.png', 'icon-192.png', 'icon-512.png',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'];
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js'];
 var CDN = /^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
 self.addEventListener('install', function (e) {
