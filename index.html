@@ -51,6 +51,7 @@ header.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{width:40px;height:40px;border-radius:10px;background:var(--acc);display:grid;place-items:center;flex:none}
 .brand{flex:1 1 200px}.brand b{display:block;font-size:18px}.brand small{color:#a6abb3;font-size:13px}
 .who{font-size:14px;color:#cfd2d7;display:flex;align-items:center;gap:8px}
+#net{flex-basis:100%;font-size:13px;font-weight:600;padding:6px 12px;border-radius:10px;background:#2a2c30;color:#fff}#net.off{background:#8f2219}#net.sync{background:#7a5200}
 .dot{width:9px;height:9px;border-radius:50%;background:#888;flex:none}.dot.on{background:#3ad07a}.dot.err{background:#ff5b4d}
 nav.tabs{background:#111214;position:sticky;top:0;z-index:20;border-top:1px solid #26282c}
 nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
@@ -289,7 +290,6 @@ section.v{display:none}section.v.on{display:grid;gap:16px}
     <button class="btn s" id="au-reset" type="button" style="border:0;background:transparent" class="mut">تغيير قاعدة البيانات</button>
   </form>
   <div id="au-msg" class="mut"></div>
-  <small id="au-info" class="mut" dir="ltr" style="text-align:left;word-break:break-all"></small>
 </div></div>
 <!-- نافذة الحوار -->
 <style>
@@ -302,9 +302,9 @@ section.v{display:none}section.v.on{display:grid;gap:16px}
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=6"></script>
-<script src="db.js?v=6"></script>
-<script src="calc.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="db.js?v=7"></script>
+<script src="calc.js?v=7"></script>
 <script>
 {
 const C = self.Calc;
@@ -830,6 +830,7 @@ $('#l-import').addEventListener('change', e => { const f = e.target.files[0]; e.
   if (!ok) return; await self.AppDB.db().importAll(rows); toast('تم استيراد ' + rows.length + ' سجلاً.');
 }); });
 route(); boot();
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 </script>
 </body>
