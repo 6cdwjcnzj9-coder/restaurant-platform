@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام إدارة المطعم والحسابات</title>
+<meta name="claude:search" content="نظام محاسبي عربي لمطعم وجبات تقليدية: تسجيل المبيعات اليومية حسب الوجبة مع حساب التكلفة والربح تلقائياً، والمصروفات، وصندوق النقد والجرد، وحصص الشريكين وسحوباتهما، وتقارير يومية وشهرية وسنوية قابلة للتصدير. واجهة من اليمين إلى اليسار بأزرار كبيرة تعمل على الهاتف والحاسوب. يشبه برامج نقاط البيع ودفاتر الحسابات للمطاعم الصغيرة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--acc:#ff4f00;--focus:rgba(255,79,0,.55);--bg:#e9eaec;--card:#fff;--ink:#111214;--mut:#5a5e66;--line:#d5d7db;--accs:#fff1ea;--ok:#08703a;--bad:#b8261b;--soft:#f4f5f6}@media (prefers-color-scheme:dark){:root{--bg:#141517;--card:#1d1e21;--ink:#eceef0;--mut:#9ba1a9;--line:#2e3035;--accs:#33190d;--ok:#4fd08c;--bad:#ff7b70;--soft:#25272b}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;overflow-x:hidden}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:600}h2{font-size:19px;margin-bottom:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);min-height:48px}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--focus);outline-offset:1px;border-color:var(--acc)}button:focus-visible{outline:3px solid var(--focus);outline-offset:1px;border-color:var(--acc)}
+label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:500}
+.btn{min-height:48px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.d{color:var(--bad)}.btn.s{min-height:40px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row>*{flex:1 1 160px}
+.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}td.num{direction:rtl;unicode-bidi:normal}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500;font-size:13px}
+.empty{padding:18px;text-align:center;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.tag.v{background:rgba(200,40,30,.14);color:var(--bad)}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:right;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header.top{background:#111214;color:#f1f2f4;padding:12px 0}
+header.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--acc);display:grid;place-items:center;flex:none}
+.brand{flex:1 1 200px}.brand b{display:block;font-size:18px}.brand small{color:#a6abb3;font-size:13px}
+.who{font-size:14px;color:#cfd2d7;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#888;flex:none}.dot.on{background:#3ad07a}.dot.err{background:#ff5b4d}
+nav.tabs{background:#111214;position:sticky;top:0;z-index:20;border-top:1px solid #26282c}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.tabs a{flex:none;color:#cfd2d7;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--acc);color:#fff}
+main{padding:20px 0 90px}
+section.v{display:none}section.v.on{display:grid;gap:16px}
+.banner{background:var(--accs);border:1.5px solid var(--acc);border-radius:12px;padding:14px 16px;font-weight:500}
+</style>
+<header class="top"><div class="wrap">
+  <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 13h18M5 13a7 7 0 0 1 14 0M12 6V4M4 17h16l-1 3H5z"/></svg></div>
+  <div class="brand"><b>نظام إدارة المطعم والحسابات</b><small>المبالغ بالأوقية الجديدة MRU</small></div>
+  <div class="who"><span class="dot" id="dot"></span><span id="who">جارٍ الاتصال بقاعدة البيانات…</span><button class="btn s" id="logout" type="button" style="background:transparent;color:#cfd2d7;border-color:#444">خروج</button></div>
+</div></header>
+<nav class="tabs" aria-label="الأقسام"><div class="wrap" id="tabs">
+  <a href="#home">الرئيسية</a><a href="#sales">المبيعات</a><a href="#expenses">المصروفات</a><a href="#cash">الصندوق</a><a href="#partners">الشراكة</a><a href="#reports">التقارير</a><a href="#meals">الوجبات</a><a href="#log">السجل</a>
+</div></nav>
+
+<main><div class="wrap">
+<div id="gate" class="banner" hidden></div>
+
+<!-- ================= الرئيسية ================= -->
+<style>
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi>span{display:block;color:var(--mut);font-size:14px;font-weight:500}
+.kpi>b{display:block;font-size:clamp(24px,4vw,32px);font-weight:700;line-height:1.15;margin-top:6px}
+.kpi>b small{font-size:14px;font-weight:500}
+.kpi>small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+.kpi.hi{background:var(--acc);border-color:var(--acc);color:#fff}.kpi.hi>span,.kpi.hi>small{color:#ffe3d6}
+.chart{display:flex;align-items:end;gap:6px;height:220px;padding-top:10px;border-bottom:1.5px solid var(--line)}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:end;gap:4px}
+.chart .bars{display:flex;gap:2px;align-items:end;height:100%;width:100%;justify-content:center}
+.chart .b{width:min(16px,42%);border-radius:4px 4px 0 0;background:var(--ink);min-height:2px}
+.chart .b.p{background:var(--acc)}.chart .b.n{background:var(--bad)}
+.chart .l{font-size:12px;color:var(--mut)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:10px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.quick{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.quick a{min-height:64px;font-size:17px;text-decoration:none}
+</style>
+<section class="v" id="v-home">
+  <h1 style="font-size:clamp(28px,5vw,44px);line-height:1.05">ملخص اليوم <span class="mut num" id="h-date" style="font-size:.5em;font-weight:500"></span></h1>
+  <div class="kpis" id="h-kpis"></div>
+  <div class="card"><h2>المبيعات وصافي الربح — آخر 14 يوماً</h2><div class="chart" id="h-chart"></div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>المبيعات</span><span><i style="background:var(--acc)"></i>صافي الربح</span></div></div>
+  <div class="quick"><a class="btn p" href="#sales">+ تسجيل مبيعات اليوم</a><a class="btn" href="#expenses">+ إضافة مصروف</a><a class="btn" href="#cash">جرد الصندوق</a></div>
+</section>
+
+<!-- ================= المبيعات ================= -->
+<style>
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow .nm b{font-size:18px;display:block}.mrow .nm small{color:var(--mut);font-size:13px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:48px;height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);font-size:24px;font-weight:600;cursor:pointer}
+.step input{width:76px;text-align:center;font-size:20px;font-weight:600;padding:8px 4px}
+.mrow .lt{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.mrow.has{background:linear-gradient(to left,var(--accs),transparent 70%)}
+.tot{position:sticky;bottom:0;z-index:10;background:#111214;color:#fff;border-radius:14px;padding:14px 16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));align-items:center;box-shadow:0 -6px 24px rgb(0 0 0/.18)}
+.tot div span{display:block;font-size:13px;color:#aab0b8}.tot div b{font-size:22px}
+.tot .pr b{color:#ff9a6b}
+</style>
+<section class="v" id="v-sales">
+  <h1 style="font-size:clamp(28px,5vw,40px)">تسجيل المبيعات</h1>
+  <div class="row"><label style="max-width:260px">تاريخ المبيعات<input type="date" id="s-date"></label><span id="s-edit" class="banner" hidden style="flex:2 1 300px"></span></div>
+  <div class="card" id="s-rows"><div class="empty">جارٍ تحميل الوجبات…</div></div>
+  <div class="tot" id="s-tot">
+    <div><span>عدد الوجبات</span><b class="num" id="t-n">0</b></div>
+    <div><span>إجمالي المبيعات</span><b class="num" id="t-s">0</b></div>
+    <div><span>تكلفة الإعداد</span><b class="num" id="t-c">0</b></div>
+    <div class="pr"><span>الربح الإجمالي</span><b class="num" id="t-p">0</b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="s-save" style="flex:1">حفظ المبيعات</button><button class="btn" id="s-clear" style="flex:none;background:transparent;color:#fff;border-color:#444">مسح</button></div>
+  </div>
+  <div class="card"><h2>المبيعات المسجلة في <span id="s-dl" class="num"></span></h2><div id="s-list"></div></div>
+</section>
+
+<!-- ================= المصروفات ================= -->
+<section class="v" id="v-expenses">
+  <h1 style="font-size:clamp(28px,5vw,40px)">المصروفات</h1>
+  <div class="card"><h2 id="e-h">إضافة مصروف</h2>
+    <form id="e-form" class="grid">
+      <div class="row">
+        <label>التصنيف<select id="e-cat"></select></label>
+        <label>اسم المصروف<input id="e-name" placeholder="مثال: كيس أرز 50 كغ" maxlength="80"></label>
+      </div>
+      <div class="row">
+        <label>المبلغ (أوقية)<input id="e-amt" type="number" inputmode="decimal" min="0" step="any" required></label>
+        <label>التاريخ<input id="e-date" type="date" required></label>
+      </div>
+      <label>ملاحظات (اختياري)<input id="e-note" maxlength="200"></label>
+      <div class="row"><button class="btn p" id="e-save" type="submit">حفظ المصروف</button><button class="btn" id="e-cancel" type="button" hidden>إلغاء التعديل</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:12px"><h2 style="margin:0;flex:2 1 220px">مصروفات الشهر</h2><label style="max-width:220px">الشهر<input type="month" id="e-month"></label></div>
+    <div id="e-sum" class="mut" style="margin-bottom:8px"></div>
+    <div id="e-list"></div>
+  </div>
+  <details class="card"><summary style="cursor:pointer;font-weight:600;min-height:32px">طريقة احتساب مشتريات المواد الخام</summary>
+    <p class="mut">تكلفة إعداد كل وجبة تُخصم من الربح عند البيع. لذلك فمشتريات المواد الخام (الأرز، الحوت، اللحوم…) تُخصم من <b>الصندوق</b> فقط ولا تُخصم من الربح مرة ثانية، حتى لا تُحسب التكلفة مرتين. التصنيفات المعلَّمة أدناه تُعامل كمواد خام، والباقي مصروفات تشغيلية تُخصم من صافي الربح.</p>
+    <div id="e-raw" class="grid g2"></div>
+  </details>
+</section>
+
+<!-- ================= الصندوق ================= -->
+<section class="v" id="v-cash">
+  <h1 style="font-size:clamp(28px,5vw,40px)">الصندوق والخزينة</h1>
+  <div class="kpis" id="c-kpis"></div>
+  <div class="grid g2">
+    <div class="card"><h2>جرد الصندوق (العدّ الفعلي)</h2>
+      <form id="k-form" class="grid">
+        <label>المبلغ الموجود فعلياً في الصندوق الآن<input id="k-amt" type="number" inputmode="decimal" min="0" step="any" required></label>
+        <div id="k-diff" class="mut">أدخل المبلغ المعدود لمعرفة الفرق.</div>
+        <label>ملاحظات (اختياري)<input id="k-note" maxlength="200"></label>
+        <button class="btn p" type="submit" id="k-save">تسجيل الجرد</button>
+        <small class="mut">بعد الجرد يبدأ الصندوق من المبلغ المعدود، ويبقى الفرق مسجلاً في القائمة.</small>
+      </form>
+    </div>
+    <div class="card"><h2>حركة نقدية أخرى</h2>
+      <form id="m-form" class="grid">
+        <label>النوع<select id="m-dir"><option value="in">إدخال مال إلى الصندوق</option><option value="out">إخراج مال (ليس مصروفاً ولا سحباً شخصياً)</option></select></label>
+        <div class="row"><label>المبلغ<input id="m-amt" type="number" inputmode="decimal" min="0" step="any" required></label><label>التاريخ<input id="m-date" type="date" required></label></div>
+        <label>البيان<input id="m-note" maxlength="120" placeholder="مثال: إيداع في البنك، فكة من الشريك" required></label>
+        <button class="btn" type="submit">حفظ الحركة</button>
+      </form>
+    </div>
+  </div>
+  <div class="card"><h2>سجل الجرد والحركات</h2><div id="c-list"></div></div>
+</section>
+
+<!-- ================= الشراكة ================= -->
+<section class="v" id="v-partners">
+  <h1 style="font-size:clamp(28px,5vw,40px)">الشراكة</h1>
+  <div class="card" id="p-dist-card">
+    <div class="row" style="margin-bottom:12px"><h2 style="margin:0;flex:2 1 220px">توزيع الأرباح</h2><label style="max-width:220px">الشهر<input type="month" id="p-month"></label></div>
+    <div id="p-dist"></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>تسجيل سحب شخصي</h2>
+      <form id="w-form" class="grid">
+        <label>الشريك<select id="w-p"></select></label>
+        <div class="row"><label>المبلغ<input id="w-amt" type="number" inputmode="decimal" min="0" step="any" required></label><label>التاريخ<input id="w-date" type="date" required></label></div>
+        <label>ملاحظات (اختياري)<input id="w-note" maxlength="200"></label>
+        <button class="btn p" type="submit" id="w-save">حفظ السحب</button>
+        <small class="mut">السحب الشخصي يُخصم من الصندوق ومن نصيب الشريك، ولا يُعد مصروفاً تشغيلياً.</small>
+      </form>
+    </div>
+    <div class="card"><h2>الإعدادات الأساسية <span class="tag">للمالك فقط</span></h2>
+      <form id="cfg-form" class="grid">
+        <div class="row"><label>اسم المالك<input id="cf-n1" required maxlength="40"></label><label>نسبة الملكية %<input id="cf-p1" type="number" inputmode="decimal" min="0" max="100" step="any" required></label><label>رأس المال<input id="cf-c1" type="number" inputmode="decimal" min="0" step="any"></label></div>
+        <div class="row"><label>اسم الشريك<input id="cf-n2" required maxlength="40"></label><label>نسبة الملكية %<input id="cf-p2" type="number" inputmode="decimal" min="0" max="100" step="any" required></label><label>رأس المال<input id="cf-c2" type="number" inputmode="decimal" min="0" step="any"></label></div>
+        <div class="row"><label>رصيد الصندوق عند بدء العمل بالنظام<input id="cf-open" type="number" inputmode="decimal" min="0" step="any" required></label><label>تاريخ بدء العمل بالنظام<input id="cf-start" type="date" required></label></div>
+        <div id="cf-err" class="bad"></div>
+        <button class="btn p" type="submit" id="cf-save">حفظ الإعدادات</button>
+      </form>
+    </div>
+  </div>
+  <div class="card"><h2>سحوبات الشريكين</h2><div id="w-list"></div></div>
+</section>
+
+<!-- ================= التقارير ================= -->
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 90px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#r-out .kpis{margin-bottom:14px}
+.rep-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:14px}
+</style>
+<section class="v" id="v-reports">
+  <h1 style="font-size:clamp(28px,5vw,40px)">التقارير</h1>
+  <div class="card grid">
+    <div class="seg" id="r-kind"><button class="btn" data-k="day">يومي</button><button class="btn" data-k="week">أسبوعي</button><button class="btn" data-k="month" aria-pressed="true">شهري</button><button class="btn" data-k="year">سنوي</button><button class="btn" data-k="custom">فترة محددة</button></div>
+    <div class="row"><label id="r-refl">أي يوم ضمن الفترة<input type="date" id="r-ref"></label><label id="r-froml" hidden>من<input type="date" id="r-from"></label><label id="r-tol" hidden>إلى<input type="date" id="r-to"></label><button class="btn p" id="r-run" style="flex:0 1 200px">عرض التقرير</button></div>
+  </div>
+  <div class="card" id="r-out"><div class="empty">اختر الفترة ثم اضغط «عرض التقرير».</div></div>
+  <div class="row" id="r-exp" hidden><button class="btn" id="r-pdf">تصدير PDF</button><button class="btn" id="r-xls">تصدير Excel</button></div>
+</section>
+
+<!-- ================= الوجبات ================= -->
+<style>.mcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}.mc{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;background:var(--card)}.mc b{font-size:19px}.mc.off{opacity:.6}</style>
+<section class="v" id="v-meals">
+  <h1 style="font-size:clamp(28px,5vw,40px)">الوجبات والأسعار</h1>
+  <div class="card"><h2 id="ml-h">إضافة وجبة</h2>
+    <form id="ml-form" class="grid">
+      <div class="row"><label>اسم الوجبة<input id="ml-name" required maxlength="40" placeholder="مثال: المارو"></label><label>سعر البيع<input id="ml-price" type="number" inputmode="decimal" min="0" step="any" required></label><label>تكلفة إعداد الوجبة الواحدة<input id="ml-cost" type="number" inputmode="decimal" min="0" step="any" required></label></div>
+      <div id="ml-prev" class="mut">الربح في الوجبة: —</div>
+      <div id="ml-err" class="bad"></div>
+      <div class="row"><button class="btn p" type="submit" id="ml-save">حفظ الوجبة</button><button class="btn" type="button" id="ml-cancel" hidden>إلغاء التعديل</button></div>
+      <small class="mut">تغيير السعر لا يغيّر المبيعات السابقة: كل عملية بيع تحفظ السعر والتكلفة وقت تسجيلها.</small>
+    </form>
+  </div>
+  <div class="mcards" id="ml-list"></div>
+</section>
+
+<!-- ================= السجل ================= -->
+<section class="v" id="v-log">
+  <h1 style="font-size:clamp(28px,5vw,40px)">سجل العمليات</h1>
+  <div class="card grid">
+    <div class="row"><label style="max-width:260px">النوع<select id="l-kind"><option value="">الكل</option><option value="sales">المبيعات</option><option value="expenses">المصروفات</option><option value="withdrawals">السحوبات</option><option value="moves">حركات الصندوق</option><option value="counts">الجرد</option><option value="meals">الوجبات</option></select></label><button class="btn" id="l-backup" style="flex:0 1 260px">تنزيل نسخة احتياطية كاملة</button><label class="btn" id="l-importl" style="flex:0 1 260px;color:var(--ink);font-size:16px;display:inline-flex">استيراد نسخة احتياطية<input type="file" id="l-import" accept=".json,application/json" hidden></label></div>
+    <small class="mut">لا تُحذف أي عملية مالية نهائياً: الإلغاء والتعديل يُسجَّلان مع الاسم والوقت والقيمة السابقة. يعرض السجل العمليات من بداية الشهر الماضي، والنسخة الاحتياطية تشمل كل البيانات.</small>
+    <div id="l-list"></div>
+  </div>
+</section>
+</div></main>
+
+<!-- الدخول -->
+<div id="auth" class="dlg" style="background:var(--bg)"><div class="card" style="width:min(440px,100%);display:grid;gap:12px">
+  <h2 style="margin:0">نظام إدارة المطعم والحسابات</h2>
+  <form id="au-setup" class="grid" hidden>
+    <p class="mut" style="margin:0">ربط المنصة بقاعدة البيانات (مرة واحدة على كل جهاز). انسخ القيمتين من Supabase: Project Settings ← API.</p>
+    <label>رابط المشروع (Project URL)<input id="au-url" type="url" dir="ltr" placeholder="https://xxxx.supabase.co" autocomplete="off"></label>
+    <label>المفتاح العام (anon / publishable key)<input id="au-key" dir="ltr" autocomplete="off"></label>
+    <button class="btn p" type="submit">ربط</button>
+  </form>
+  <form id="au-login" class="grid" hidden>
+    <label id="au-namel" hidden>اسمك (يظهر في السجل)<input id="au-name" maxlength="40" autocomplete="name"></label>
+    <label>البريد الإلكتروني<input id="au-email" type="email" dir="ltr" required autocomplete="username"></label>
+    <label>كلمة المرور<input id="au-pass" type="password" dir="ltr" required minlength="6" autocomplete="current-password"></label>
+    <button class="btn p" id="au-go" type="submit">دخول</button>
+    <button class="btn" id="au-toggle" type="button">ليس لديك حساب؟ أنشئ حساباً</button>
+    <button class="btn s" id="au-reset" type="button" style="border:0;background:transparent" class="mut">تغيير قاعدة البيانات</button>
+  </form>
+  <div id="au-msg" class="mut"></div>
+</div></div>
+<!-- نافذة الحوار -->
+<style>
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;z-index:50;padding:16px}
+.dlg[hidden]{display:none}.dlg .card{width:min(460px,100%);display:grid;gap:12px}
+.toast{position:fixed;bottom:16px;left:16px;right:16px;margin:auto;max-width:440px;background:#111214;color:#fff;padding:14px 18px;border-radius:12px;z-index:60;font-weight:500;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.toast[hidden]{display:none}.toast.e{background:#b8261b}
+</style>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"><div class="card"><h2 id="dlg-t"></h2><div id="dlg-b"></div><label id="dlg-rl">السبب (مطلوب)<input id="dlg-r" maxlength="160"></label><div class="row"><button class="btn d" id="dlg-ok">تأكيد</button><button class="btn" id="dlg-no">رجوع</button></div></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script src="calc.js"></script>
+<script>
+{
+const C = self.Calc;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const N = x => nf.format(Number(x) || 0);
+const M = x => N(x) + ' أوقية';
+const MH = x => '<span class="num">' + esc(N(x)) + '</span> <small>أوقية</small>';
+const today = () => C.fmtD(new Date());
+const firstOfPrevMonth = t => C.period('month', C.addDays(C.period('month', t).from, -1)).from;
+const KINDS = ['sales', 'expenses', 'withdrawals', 'moves'];
+const CATS = ['شراء الأرز', 'شراء الحوت', 'شراء اللحوم', 'الخضروات', 'الزيت', 'الغاز', 'الكهرباء', 'الماء', 'أجور العمال', 'الإيجار', 'النقل', 'مصروفات أخرى'];
+const DEF_RAW = ['شراء الأرز', 'شراء الحوت', 'شراء اللحوم', 'الخضروات', 'الزيت'];
+const KIND_AR = { sales: 'مبيعات', expenses: 'مصروف', withdrawals: 'سحب شخصي', moves: 'حركة صندوق', counts: 'جرد', meals: 'وجبة' };
+const fmtT = t => { try { return new Date(t).toLocaleString('ar', { dateStyle: 'medium', timeStyle: 'short', numberingSystem: 'latn' }); } catch { return ''; } };
+
+const S = { config: null, cfgReady: false, meals: [], sales: [], expenses: [], withdrawals: [], moves: [], counts: [], ready: {}, names: {}, win: null, unsubs: [] };
+const me = { id: null, owner: false };
+let db = null, user = null, downloads = null, draft = {}, editSale = null, editExp = null, editMeal = null;
+
+/* ---------- واجهة مساعدة ---------- */
+let tt;
+function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' e' : ''); t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, err ? 6000 : 3000); }
+function errMsg(e) {
+  const c = e && e.code;
+  if (c === 'invalid_argument') return 'تعذّر الحفظ: لا تملك صلاحية لهذه العملية أو البيانات غير صالحة.';
+  if (c === 'quota_exceeded') return 'امتلأت سعة قاعدة البيانات. نزّل نسخة احتياطية وتواصل مع المطوّر.';
+  if (c === 'resource_exhausted') return 'عمليات كثيرة في وقت قصير، انتظر قليلاً ثم أعد المحاولة.';
+  if (c === 'declined') return 'تم إلغاء التنزيل.';
+  return 'تعذّر الاتصال بقاعدة البيانات. تأكد من الإنترنت ثم أعد المحاولة.';
+}
+function ask(title, bodyHtml, needReason, okText) {
+  return new Promise(res => {
+    const d = $('#dlg'); $('#dlg-t').textContent = title; $('#dlg-b').innerHTML = bodyHtml; $('#dlg-rl').hidden = !needReason; $('#dlg-r').value = '';
+    $('#dlg-ok').textContent = okText || 'تأكيد'; d.hidden = false; (needReason ? $('#dlg-r') : $('#dlg-ok')).focus();
+    const done = v => { d.hidden = true; $('#dlg-ok').onclick = $('#dlg-no').onclick = null; res(v); };
+    $('#dlg-ok').onclick = () => { if (needReason && !$('#dlg-r').value.trim()) { $('#dlg-r').focus(); return; } done(needReason ? $('#dlg-r').value.trim() : true); };
+    $('#dlg-no').onclick = () => done(null);
+  });
+}
+let busy = false;
+async function guard(btn, fn) {
+  if (busy) return; busy = true; if (btn) btn.disabled = true;
+  try { await fn(); } catch (e) { console.error(e); toast(errMsg(e), true); }
+  finally { busy = false; if (btn) btn.disabled = false; }
+}
+const roleOf = id => (S.config && S.config.ownerId && id === S.config.ownerId) ? 'المالك' : 'الشريك';
+const who = id => { if (!id) return '—'; const n = S.names[id]; return n ? n + ' (' + roleOf(id) + ')' : roleOf(id); };
+const cfg = () => S.config || {};
+const partners = () => cfg().partners || [{ id: 'p1', name: 'المالك', pct: 50 }, { id: 'p2', name: 'الشريك', pct: 50 }];
+const pName = id => (partners().find(p => p.id === id) || {}).name || id;
+const rawCats = () => cfg().rawCats || DEF_RAW;
+const canOwner = () => me.owner;
+
+/* ---------- الكتابة مع سجل الأثر ---------- */
+async function create(col, body) {
+  const now = Date.now();
+  await db.collection(col).doc().set({ ...body, at: now, by: me.id || '', history: [{ t: now, by: me.id || '', a: 'إضافة' }] });
+}
+async function modify(col, rec, changes, action) {
+  const now = Date.now(); const { id, history, ...old } = rec; const before = {};
+  for (const k in changes) before[k] = old[k] === undefined ? null : old[k];
+  await db.collection(col).doc(id).set({ ...old, ...changes, history: [...(history || []), { t: now, by: me.id || '', a: action, before }] });
+}
+async function voidRec(col, rec, label) {
+  if (!canOwner()) { toast('إلغاء العمليات المالية من صلاحية المالك فقط.', true); return; }
+  const r = await ask('إلغاء ' + label, '<p class="mut">لن تُحذف العملية، بل تُعلَّم كملغاة وتُستبعد من الحسابات، ويبقى أثرها في السجل.</p>', true, 'إلغاء العملية');
+  if (!r) return;
+  await guard(null, async () => { await modify(col, rec, { void: true, voidReason: r, voidBy: me.id || '', voidAt: Date.now() }, 'إلغاء: ' + r); toast('تم الإلغاء وتسجيل الأثر.'); });
+}
+
+/* ---------- الاتصال ---------- */
+async function boot() {
+  const cl = await self.AppDB.ready();
+  [db, user, downloads] = await Promise.all([cl.use('db'), cl.use('user'), cl.use('downloads')]);
+  if (!db) return gate('لا يمكن الوصول إلى قاعدة البيانات. سجّل الدخول بالحساب المصرّح له، أو اطلب من المالك مشاركة المنصة معك.');
+  me.id = user ? await user.id() : null; me.owner = user ? ((await user.isOwner()) ?? false) : false;
+  if (user) setInterval(async () => { const o = (await user.isOwner()) ?? false; if (o !== me.owner) { me.owner = o; $('#who').textContent = o ? 'المالك' : 'الشريك'; logSig = ''; rowsKey = ''; schedule(); fillCfg(); } }, 2000);
+  $('#who').textContent = me.owner ? 'المالك' : 'الشريك';
+  const lt = setTimeout(() => { $('#dot').className = 'dot err'; $('#who').textContent += ' — تعذّر الاتصال، البيانات قد لا تكون محدّثة'; }, 10000);
+  const onErr = e => { console.error(e); $('#dot').className = 'dot err'; if (e && e.code === 'revoked') gate('انتهت صلاحية الوصول. أعد فتح المنصة.'); };
+  db.doc('config/main').onSnapshot(s => {
+    S.config = s.exists ? s.data() : null; if (!s.metadata.fromCache) { S.cfgReady = true; clearTimeout(lt); $('#dot').className = 'dot on'; }
+    fillCfg(); ensureWindow(); schedule();
+  }, onErr);
+  db.collection('meals').onSnapshot(s => { S.meals = s.docs.map(d => ({ id: d.id, ...d.data() })); S.ready.meals = true; schedule(); }, onErr);
+  db.collection('counts').onSnapshot(s => { S.counts = s.docs.map(d => ({ id: d.id, ...d.data() })); if (!s.metadata.fromCache) S.ready.counts = true; ensureWindow(); schedule(); }, onErr);
+  if (user) { const n = await user.me?.(); if (n && n.name && me.id) S.names[me.id] = n.name; }
+}
+function gate(msg) { const g = $('#gate'); g.textContent = msg; g.hidden = false; $('#dot').className = 'dot err'; }
+function windowStart() {
+  const t = today(); let w = firstOfPrevMonth(t);
+  if (S.config) { const a = C.anchorFor(S.counts, S.config, C.addDays(t, -1)); const ad = a.fromCount ? a.date : a.startDate; if (ad && ad < w) w = ad; }
+  return w;
+}
+function ensureWindow() {
+  if (!S.cfgReady || !S.ready.counts) return;
+  const w = windowStart(); if (S.win && S.win <= w) return;
+  S.win = w; S.unsubs.forEach(u => u()); KINDS.forEach(k => S.ready[k] = false);
+  S.unsubs = KINDS.map(k => db.collection(k).where('date', '>=', w).onSnapshot(s => {
+    S[k] = s.docs.map(d => ({ id: d.id, ...d.data() })); if (!s.metadata.fromCache) S.ready[k] = true; schedule();
+  }, e => { console.error(e); $('#dot').className = 'dot err'; }));
+}
+let raf = 0; function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+const DATA = () => ({ sales: S.sales, expenses: S.expenses, withdrawals: S.withdrawals, moves: S.moves });
+
+/* ---------- العرض ---------- */
+function render() {
+  const g = $('#gate');
+  if (S.cfgReady && !S.config) { g.hidden = false; g.textContent = me.owner ? 'مرحباً! ابدأ بإدخال الإعدادات الأساسية في قسم «الشراكة» (الأسماء، النسب، رصيد الصندوق الافتتاحي)، ثم أضف الوجبات وأسعارها في قسم «الوجبات».' : 'بانتظار أن يُدخل المالك الإعدادات الأساسية للمنصة.'; }
+  else if (S.config && !S.meals.some(m => !m.archived)) { g.hidden = false; g.textContent = me.owner ? 'أضف الوجبات وأسعارها في قسم «الوجبات» لتتمكن من تسجيل المبيعات.' : 'لم يُضف المالك أي وجبة بعد.'; }
+  else if (g.textContent.startsWith('مرحباً') || g.textContent.startsWith('بانتظار') || g.textContent.startsWith('أضف') || g.textContent.startsWith('لم يُضف')) g.hidden = true;
+  renderHome(); renderSalesRows(); renderSalesList(); renderExp(); renderCash(); renderPartners(); renderMeals(); renderLog(); resolveNames();
+}
+function kpi(label, val, sub, hi) { return '<div class="kpi' + (hi ? ' hi' : '') + '"><span>' + esc(label) + '</span><b>' + MH(val) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; }
+
+function renderHome() {
+  const t = today(); $('#h-date').textContent = t;
+  const d = C.summarize(DATA(), t, t, rawCats()), mo = C.period('month', t), ms = C.summarize(DATA(), mo.from, mo.to, rawCats());
+  const bal = S.config ? C.balance(DATA(), S.counts, S.config, t).balance : 0;
+  $('#h-kpis').innerHTML = kpi('مبيعات اليوم', d.sales, d.count + ' وجبة') + kpi('مصروفات اليوم', d.allExpenses, 'تشغيلية ' + N(d.opExpenses) + ' • مواد خام ' + N(d.rawPurchases)) +
+    kpi('تكلفة الوجبات المباعة', d.mealCost) + kpi('صافي الربح اليومي', d.net, 'الربح الإجمالي ' + N(d.gross) + ' − المصروفات التشغيلية', true) +
+    kpi('رصيد الصندوق', bal, 'الرصيد المحاسبي الآن') + kpi('مبيعات الشهر', ms.sales, ms.count + ' وجبة') + kpi('صافي أرباح الشهر', ms.net, 'من ' + mo.from + ' إلى اليوم');
+  const from = C.addDays(t, -13), s = C.summarize(DATA(), from, t, rawCats()), byD = {}; s.days.forEach(x => byD[x.date] = x);
+  const days = []; for (let i = 0; i < 14; i++) { const k = C.addDays(from, i); days.push(byD[k] || { date: k, sales: 0, profit: 0 }); }
+  const mx = Math.max(1, ...days.map(x => Math.max(x.sales, Math.abs(x.profit))));
+  $('#h-chart').innerHTML = days.map(x => '<div class="c" title="' + esc(x.date + ': مبيعات ' + N(x.sales) + ' • ربح ' + N(x.profit)) + '"><div class="bars"><div class="b" style="height:' + (x.sales / mx * 100) + '%"></div><div class="b ' + (x.profit < 0 ? 'n' : 'p') + '" style="height:' + (Math.abs(x.profit) / mx * 100) + '%"></div></div><span class="l num">' + esc(x.date.slice(8)) + '</span></div>').join('');
+}
+
+/* ----- المبيعات ----- */
+let rowsKey = '';
+function activeMeals() { return S.meals.filter(m => !m.archived).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(b.name, 'ar')); }
+function saleLineFor(m) { // في وضع التعديل نحافظ على سعر وتكلفة العملية الأصلية
+  const o = editSale && (editSale.items || []).find(i => i.mealId === m.id);
+  return o ? { mealId: m.id, name: o.name, price: o.price, cost: o.cost } : { mealId: m.id, name: m.name, price: m.price, cost: m.cost };
+}
+function salesMeals() {
+  const list = activeMeals().slice();
+  if (editSale) for (const it of editSale.items || []) if (!list.some(m => m.id === it.mealId)) list.push({ id: it.mealId, name: it.name, price: it.price, cost: it.cost });
+  return list;
+}
+function renderSalesRows() {
+  if (!S.ready.meals) return;
+  const list = salesMeals(), key = JSON.stringify(list.map(m => [m.id, m.name, m.price, m.cost])) + (editSale ? editSale.id : '');
+  if (key !== rowsKey) {
+    rowsKey = key;
+    $('#s-rows').innerHTML = list.length ? list.map(m => { const l = saleLineFor(m); return '<div class="mrow" data-id="' + esc(m.id) + '"><div class="nm"><b>' + esc(l.name) + '</b><small>السعر ' + esc(N(l.price)) + ' • التكلفة ' + esc(N(l.cost)) + ' • الربح ' + esc(N(l.price - l.cost)) + '</small></div><div class="step"><button type="button" data-d="1" aria-label="زيادة">+</button><input id="q-' + esc(m.id) + '" type="number" inputmode="numeric" min="0" step="1" value="' + esc(draft[m.id] || '') + '" placeholder="0" aria-label="عدد ' + esc(l.name) + '"><button type="button" data-d="-1" aria-label="إنقاص">−</button></div><div class="lt"></div></div>'; }).join('')
+      : '<div class="empty">لا توجد وجبات بعد. ' + (me.owner ? 'أضفها من قسم «الوجبات».' : '') + '</div>';
+  }
+  calcSale();
+}
+function saleItems() { return salesMeals().map(m => ({ ...saleLineFor(m), qty: C.qtyOf(draft[m.id]) })).filter(i => i.qty > 0); }
+function calcSale() {
+  const r = C.saleTotals(saleItems());
+  $('#t-n').textContent = N(r.count); $('#t-s').textContent = N(r.sales); $('#t-c').textContent = N(r.cost); $('#t-p').textContent = N(r.profit);
+  document.querySelectorAll('#s-rows .mrow').forEach(row => { const l = r.lines.find(x => x.mealId === row.dataset.id); row.classList.toggle('has', !!l); row.querySelector('.lt').textContent = l ? l.qty + ' × ' + N(l.price) + ' = ' + M(l.sales) + ' • ربح ' + N(l.profit) : ''; });
+  $('#s-save').textContent = editSale ? 'حفظ التعديل' : 'حفظ المبيعات';
+}
+function renderSalesList() {
+  const d = $('#s-date').value; $('#s-dl').textContent = d;
+  const rows = S.sales.filter(x => x.date === d).sort((a, b) => a.at - b.at);
+  if (!rows.length) { $('#s-list').innerHTML = '<div class="empty">لم تُسجل مبيعات في هذا التاريخ.</div>'; return; }
+  $('#s-list').innerHTML = '<table class="stack"><thead><tr><th>الوقت</th><th>الوجبات</th><th>المبيعات</th><th>الربح</th><th>بواسطة</th><th></th></tr></thead><tbody>' + rows.map(x => {
+    const t = C.saleTotals(x.items);
+    return '<tr' + (x.void ? ' class="mut"' : '') + '><td class="num">' + esc(fmtT(x.at)) + '</td><td>' + esc(t.lines.map(l => l.name + ' ×' + l.qty).join('، ')) + (x.void ? ' <span class="tag v">ملغاة</span>' : '') + (x.history && x.history.length > 1 ? ' <span class="tag">معدّلة</span>' : '') + '</td><td>' + MH(t.sales) + '</td><td>' + MH(t.profit) + '</td><td>' + esc(who(x.by)) + '</td><td>' + (x.void ? '' : '<button class="btn s" data-es="' + esc(x.id) + '">تعديل</button> ' + (me.owner ? '<button class="btn s d" data-vs="' + esc(x.id) + '">إلغاء</button>' : '')) + '</td></tr>';
+  }).join('') + '</tbody></table>';
+}
+function setEditSale(rec) {
+  editSale = rec; draft = {};
+  if (rec) { $('#s-date').value = rec.date; for (const it of rec.items) draft[it.mealId] = it.qty; $('#s-edit').hidden = false; $('#s-edit').textContent = 'وضع التعديل: أنت تعدّل عملية بيع مسجلة سابقاً. اضغط «مسح» للخروج.'; }
+  else $('#s-edit').hidden = true;
+  rowsKey = ''; renderSalesRows(); renderSalesList();
+}
+
+/* ----- المصروفات ----- */
+function renderExp() {
+  const mo = $('#e-month').value; if (!mo) return;
+  const p = C.period('month', mo + '-01'), rows = S.expenses.filter(x => x.date >= p.from && x.date <= p.to).sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
+  const s = C.summarize(DATA(), p.from, p.to, rawCats());
+  $('#e-sum').innerHTML = 'المجموع: ' + MH(s.allExpenses) + ' — تشغيلية ' + MH(s.opExpenses) + ' • مواد خام ' + MH(s.rawPurchases) + (mo < S.win?.slice(0, 7) ? ' <span class="bad">(هذا الشهر أقدم من البيانات المحمّلة — استخدم التقارير)</span>' : '');
+  $('#e-list').innerHTML = rows.length ? '<table class="stack"><thead><tr><th>التاريخ</th><th>التصنيف</th><th>البيان</th><th>المبلغ</th><th>بواسطة</th><th></th></tr></thead><tbody>' + rows.map(x =>
+    '<tr' + (x.void ? ' class="mut"' : '') + '><td class="num">' + esc(x.date) + '</td><td>' + esc(x.category) + (rawCats().includes(x.category) ? ' <span class="tag">مواد خام</span>' : '') + '</td><td>' + esc(x.name) + (x.note ? '<br><small class="mut">' + esc(x.note) + '</small>' : '') + (x.void ? ' <span class="tag v">ملغى</span>' : '') + '</td><td>' + MH(x.amount) + '</td><td>' + esc(who(x.by)) + '</td><td>' + (x.void ? '' : '<button class="btn s" data-ee="' + esc(x.id) + '">تعديل</button> ' + (me.owner ? '<button class="btn s d" data-ve="' + esc(x.id) + '">إلغاء</button>' : '')) + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">لا توجد مصروفات في هذا الشهر.</div>';
+  const rc = rawCats();
+  $('#e-raw').innerHTML = CATS.map(c => '<label style="flex-direction:row;display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px"><input type="checkbox" data-raw="' + esc(c) + '" style="width:22px;min-height:22px"' + (rc.includes(c) ? ' checked' : '') + (me.owner && S.config ? '' : ' disabled') + '>' + esc(c) + '</label>').join('');
+}
+function resetExp() { editExp = null; $('#e-form').reset(); $('#e-date').value = today(); $('#e-h').textContent = 'إضافة مصروف'; $('#e-cancel').hidden = true; $('#e-save').textContent = 'حفظ المصروف'; }
+
+/* ----- الصندوق ----- */
+function renderCash() {
+  if (!S.config) { $('#c-kpis').innerHTML = '<div class="empty">أدخل الإعدادات الأساسية أولاً.</div>'; $('#c-list').innerHTML = ''; return; }
+  const t = today(), y = C.addDays(t, -1);
+  const open = C.balance(DATA(), S.counts, S.config, y).balance, now = C.balance(DATA(), S.counts, S.config, t);
+  const d = C.summarize(DATA(), t, t, rawCats());
+  const last = S.counts.filter(k => !k.void).sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at)[0];
+  $('#c-kpis').innerHTML = kpi('رصيد بداية اليوم', open) + kpi('الأموال الداخلة اليوم', d.cashIn, 'مبيعات + إدخالات') + kpi('الأموال الخارجة اليوم', d.cashOut, 'مصروفات + سحوبات + إخراج') +
+    kpi('السحوبات الشخصية اليوم', d.withdrawals) + kpi('الرصيد الحالي (المحاسبي)', now.balance, now.anchor.fromCount ? 'منذ آخر جرد ' + now.anchor.date : 'منذ بدء العمل ' + cfg().startDate, true) +
+    (last ? kpi('فرق آخر جرد', last.diff, (last.diff < 0 ? 'عجز' : last.diff > 0 ? 'زيادة' : 'مطابق') + ' • ' + last.date) : '');
+  kDiff();
+  const items = [...S.counts.map(k => ({ ...k, _k: 'counts' })), ...S.moves.map(m => ({ ...m, _k: 'moves' }))].sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at).slice(0, 100);
+  $('#c-list').innerHTML = items.length ? '<table class="stack"><thead><tr><th>التاريخ</th><th>العملية</th><th>المبلغ</th><th>الفرق</th><th>بواسطة</th><th></th></tr></thead><tbody>' + items.map(x =>
+    '<tr' + (x.void ? ' class="mut"' : '') + '><td class="num">' + esc(x.date) + '</td><td>' + (x._k === 'counts' ? 'جرد: المحاسبي ' + esc(N(x.expected)) + (x.note ? ' — ' + esc(x.note) : '') : (x.dir === 'in' ? 'إدخال: ' : 'إخراج: ') + esc(x.note)) + (x.void ? ' <span class="tag v">ملغى</span>' : '') + '</td><td>' + MH(x._k === 'counts' ? x.counted : x.amount) + '</td><td>' + (x._k === 'counts' ? '<b class="' + (x.diff < 0 ? 'bad' : x.diff > 0 ? 'ok' : '') + ' num">' + esc(N(x.diff)) + '</b>' : '') + '</td><td>' + esc(who(x.by)) + '</td><td>' + (!x.void && me.owner ? '<button class="btn s d" data-vc="' + esc(x._k + ':' + x.id) + '">إلغاء</button>' : '') + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">لا يوجد جرد أو حركات بعد.</div>';
+}
+function kDiff() {
+  const v = $('#k-amt').value; if (v === '' || !S.config) { $('#k-diff').textContent = 'أدخل المبلغ المعدود لمعرفة الفرق.'; $('#k-diff').className = 'mut'; return; }
+  const exp = C.balance(DATA(), S.counts, S.config, today()).balance, diff = C.r2(Number(v) - exp);
+  $('#k-diff').innerHTML = 'الرصيد المحاسبي: ' + MH(exp) + ' — الفرق: <b class="num">' + esc(N(diff)) + '</b> ' + (diff < 0 ? '(عجز)' : diff > 0 ? '(زيادة)' : '(مطابق)');
+  $('#k-diff').className = diff < 0 ? 'bad' : diff > 0 ? 'ok' : '';
+}
+
+/* ----- الشراكة ----- */
+let cfgFilled = false;
+function fillCfg() {
+  const c = S.config, ps = partners();
+  $('#w-p').innerHTML = ps.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join('');
+  if (!cfgFilled || !$('#cfg-form').contains(document.activeElement)) {
+    $('#cf-n1').value = ps[0].name; $('#cf-p1').value = ps[0].pct; $('#cf-c1').value = ps[0].capital ?? '';
+    $('#cf-n2').value = ps[1].name; $('#cf-p2').value = ps[1].pct; $('#cf-c2').value = ps[1].capital ?? '';
+    $('#cf-open').value = c ? c.openingCash : ''; $('#cf-start').value = c ? c.startDate : today(); cfgFilled = true;
+  }
+  $('#cfg-form').querySelectorAll('input,button').forEach(e => e.disabled = !me.owner);
+}
+function renderPartners() {
+  const mo = $('#p-month').value; if (!mo) return;
+  const p = C.period('month', mo + '-01'), s = C.summarize(DATA(), p.from, p.to, rawCats()), sp = C.splitProfit(s.net, partners(), s.byPartner);
+  $('#p-dist').innerHTML = '<p>صافي الربح القابل للتوزيع لهذا الشهر: <b>' + MH(s.net) + '</b>' + (s.net < 0 ? ' <span class="bad">(خسارة)</span>' : '') + '</p><div class="scroll"><table class="stack"><thead><tr><th>الشريك</th><th>رأس المال</th><th>النسبة</th><th>النصيب من الربح</th><th>المسحوب</th><th>المتبقي له</th></tr></thead><tbody>' +
+    sp.map((x, i) => '<tr><td><b>' + esc(x.name) + '</b></td><td>' + MH(partners()[i].capital || 0) + '</td><td><span class="num">' + esc(N(x.pct)) + '%</span></td><td>' + MH(x.share) + '</td><td>' + MH(x.withdrawn) + '</td><td><b class="' + (x.remaining < 0 ? 'bad' : '') + '">' + MH(x.remaining) + '</b></td></tr>').join('') + '</tbody></table></div><small class="mut">المتبقي بالسالب يعني أن الشريك سحب أكثر من نصيبه في هذا الشهر.</small>';
+  const rows = S.withdrawals.slice().sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
+  $('#w-list').innerHTML = rows.length ? '<table class="stack"><thead><tr><th>التاريخ</th><th>الشريك</th><th>المبلغ</th><th>ملاحظات</th><th>سجّله</th><th></th></tr></thead><tbody>' + rows.map(x =>
+    '<tr' + (x.void ? ' class="mut"' : '') + '><td class="num">' + esc(x.date) + '</td><td>' + esc(pName(x.partner)) + (x.void ? ' <span class="tag v">ملغى</span>' : '') + '</td><td>' + MH(x.amount) + '</td><td>' + esc(x.note || '') + '</td><td>' + esc(who(x.by)) + '</td><td>' + (!x.void && me.owner ? '<button class="btn s d" data-vw="' + esc(x.id) + '">إلغاء</button>' : '') + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">لا توجد سحوبات.</div>';
+}
+
+/* ----- الوجبات ----- */
+function renderMeals() {
+  const list = S.meals.slice().sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || (a.order || 0) - (b.order || 0));
+  $('#ml-list').innerHTML = list.length ? list.map(m => '<div class="mc' + (m.archived ? ' off' : '') + '"><b>' + esc(m.name) + (m.archived ? ' <span class="tag">محذوفة من القائمة</span>' : '') + '</b><div>سعر البيع: ' + MH(m.price) + '</div><div>التكلفة: ' + MH(m.cost) + '</div><div>الربح في الوجبة: <b class="' + (m.price - m.cost < 0 ? 'bad' : 'ok') + '">' + MH(C.r2(m.price - m.cost)) + '</b></div>' +
+    (me.owner ? '<div class="row"><button class="btn s" data-em="' + esc(m.id) + '">تعديل</button><button class="btn s ' + (m.archived ? '' : 'd') + '" data-am="' + esc(m.id) + '">' + (m.archived ? 'إرجاع' : 'حذف') + '</button></div>' : '') + '</div>').join('')
+    : '<div class="empty card">لا توجد وجبات. ' + (me.owner ? 'أضف أول وجبة من النموذج أعلاه.' : '') + '</div>';
+  $('#ml-form').querySelectorAll('input,button').forEach(e => e.disabled = !me.owner);
+  if (!me.owner) $('#ml-h').textContent = 'إضافة وتعديل الوجبات من صلاحية المالك';
+}
+function mlPrev() { const p = Number($('#ml-price').value), c = Number($('#ml-cost').value); $('#ml-prev').innerHTML = $('#ml-price').value && $('#ml-cost').value !== '' ? 'الربح في الوجبة: <b class="' + (p - c < 0 ? 'bad' : 'ok') + '">' + MH(C.r2(p - c)) + '</b>' + (p > 0 ? ' (' + N(C.r2((p - c) / p * 100)) + '% من السعر)' : '') : 'الربح في الوجبة: —'; }
+function resetMeal() { editMeal = null; $('#ml-form').reset(); $('#ml-h').textContent = 'إضافة وجبة'; $('#ml-cancel').hidden = true; $('#ml-err').textContent = ''; mlPrev(); }
+
+/* ----- السجل ----- */
+function describe(k, x) {
+  if (k === 'sales') { const t = C.saleTotals(x.items); return 'مبيعات ' + x.date + ': ' + t.count + ' وجبة بقيمة ' + M(t.sales); }
+  if (k === 'expenses') return 'مصروف ' + x.category + ' — ' + (x.name || '') + ': ' + M(x.amount);
+  if (k === 'withdrawals') return 'سحب ' + pName(x.partner) + ': ' + M(x.amount);
+  if (k === 'moves') return (x.dir === 'in' ? 'إدخال ' : 'إخراج ') + M(x.amount) + ' — ' + (x.note || '');
+  if (k === 'counts') return 'جرد: معدود ' + M(x.counted) + '، الفرق ' + N(x.diff);
+  if (k === 'meals') return 'وجبة ' + x.name + ': سعر ' + N(x.price) + '، تكلفة ' + N(x.cost);
+  return '';
+}
+function fmtBefore(b) { if (!b) return ''; const parts = []; for (const k in b) { if (k === 'items') parts.push('الوجبات السابقة: ' + (b.items || []).map(i => i.name + ' ×' + i.qty).join('، ')); else if (b[k] != null && k !== 'void' && !k.startsWith('void')) parts.push(k + ': ' + (typeof b[k] === 'object' ? JSON.stringify(b[k]) : b[k])); } return parts.join(' • '); }
+let logSig = '';
+function renderLog() {
+  const f = $('#l-kind').value, ev = [];
+  for (const k of [...KINDS, 'counts', 'meals']) { if (f && f !== k) continue; for (const x of S[k]) for (const h of x.history || []) ev.push({ k, x, h }); }
+  ev.sort((a, b) => b.h.t - a.h.t);
+  const sig = f + ev.length + (ev[0] ? ev[0].h.t : '') + Object.keys(S.names).length; if (sig === logSig) return; logSig = sig;
+  $('#l-list').innerHTML = ev.length ? '<table class="stack"><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>العملية</th></tr></thead><tbody>' + ev.slice(0, 300).map(e =>
+    '<tr><td class="num">' + esc(fmtT(e.h.t)) + '</td><td>' + esc(who(e.h.by)) + '</td><td><span class="tag' + (e.h.a.startsWith('إلغاء') ? ' v' : '') + '">' + esc(e.h.a) + '</span></td><td>' + esc(KIND_AR[e.k] + ' — ' + describe(e.k, e.x)) + (e.h.before ? '<br><small class="mut">القيمة السابقة: ' + esc(fmtBefore(e.h.before)) + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">لا توجد عمليات بعد.</div>';
+}
+let nameBusy = false;
+async function resolveNames() {
+  if (!user || nameBusy || !user.profiles) return;
+  const ids = new Set(); for (const k of [...KINDS, 'counts', 'meals']) for (const x of S[k]) { if (x.by) ids.add(x.by); for (const h of x.history || []) if (h.by) ids.add(h.by); }
+  const miss = [...ids].filter(i => !(i in S.names)); if (!miss.length) return;
+  nameBusy = true;
+  try { const ps = await user.profiles(miss); for (const i of miss) S.names[i] = (ps && ps[i] && ps[i].name) || ''; } catch { for (const i of miss) S.names[i] = ''; }
+  nameBusy = false; logSig = ''; schedule();
+}
+
+/* ---------- التقارير ---------- */
+let rKind = 'month', lastRep = null;
+async function fetchRange(from, to) {
+  const out = {};
+  for (const k of KINDS) { const s = await db.collection(k).where('date', '>=', from).where('date', '<=', to).get(); out[k] = s.docs.map(d => ({ id: d.id, ...d.data() })); }
+  return out;
+}
+function repPeriod() {
+  if (rKind === 'custom') { const f = $('#r-from').value, t = $('#r-to').value; if (!f || !t || f > t) return null; return { from: f, to: t }; }
+  return C.period(rKind, $('#r-ref').value || today());
+}
+const KIND_T = { day: 'التقرير اليومي', week: 'التقرير الأسبوعي', month: 'التقرير الشهري', year: 'التقرير السنوي', custom: 'تقرير فترة محددة' };
+async function runReport() {
+  const p = repPeriod(); if (!p) { toast('حدّد تاريخ البداية والنهاية بشكل صحيح.', true); return; }
+  if (!S.config) { toast('أدخل الإعدادات الأساسية أولاً.', true); return; }
+  $('#r-out').innerHTML = '<div class="empty">جارٍ حساب التقرير…</div>';
+  const a1 = C.anchorFor(S.counts, S.config, C.addDays(p.from, -1)), a2 = C.anchorFor(S.counts, S.config, p.to);
+  let start = p.from; for (const a of [a1, a2]) { const d = a.fromCount ? a.date : a.startDate; if (d && d !== '0000-01-01' && d < start) start = d; }
+  const data = await fetchRange(start, p.to);
+  const s = C.summarize(data, p.from, p.to, rawCats());
+  const open = C.balance(data, S.counts, S.config, C.addDays(p.from, -1)).balance, close = C.balance(data, S.counts, S.config, p.to).balance;
+  const sp = C.splitProfit(s.net, partners(), s.byPartner);
+  lastRep = { p, s, open, close, sp, data, title: KIND_T[rKind] };
+  const tbl = (h, rows) => '<div class="scroll"><table' + (h.length > 3 ? ' class="stack"' : '') + '><thead><tr>' + h.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + h.length + '" class="empty">لا توجد بيانات</td></tr>') + '</tbody></table></div>';
+  $('#r-out').innerHTML = '<div class="rep-h"><h2 style="margin:0;font-size:24px">' + esc(lastRep.title) + '</h2><span class="mut num">' + esc(p.from + ' ← ' + p.to) + '</span></div>' +
+    '<div class="kpis">' + kpi('إجمالي المبيعات', s.sales, s.count + ' وجبة') + kpi('تكلفة الوجبات', s.mealCost) + kpi('المصروفات التشغيلية', s.opExpenses) + kpi('صافي الربح', s.net, 'الربح الإجمالي ' + N(s.gross), true) + kpi('المبالغ المسحوبة', s.withdrawals) + kpi('رصيد الصندوق آخر الفترة', close, 'أول الفترة ' + N(open)) + '</div>' +
+    '<h3 style="margin:14px 0 8px">الملخص</h3>' + tbl(['البند', 'المبلغ'], [['إجمالي المبيعات', s.sales], ['تكلفة الوجبات المباعة', s.mealCost], ['الربح الإجمالي', s.gross], ['المصروفات التشغيلية', s.opExpenses], ['صافي الربح', s.net], ['مشتريات مواد خام (من الصندوق)', s.rawPurchases], ['المبالغ المسحوبة', s.withdrawals], ['حركات أخرى: إدخال', s.movesIn], ['حركات أخرى: إخراج', s.movesOut], ['رصيد الصندوق أول الفترة', open], ['رصيد الصندوق آخر الفترة', close]].map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + MH(r[1]) + '</td></tr>')) +
+    '<h3 style="margin:14px 0 8px">المبيعات حسب الوجبة</h3>' + tbl(['الوجبة', 'العدد', 'المبيعات', 'التكلفة', 'الربح'], s.meals.map(m => '<tr><td>' + esc(m.name) + '</td><td class="num">' + esc(N(m.qty)) + '</td><td>' + MH(m.sales) + '</td><td>' + MH(m.cost) + '</td><td>' + MH(m.profit) + '</td></tr>')) +
+    '<h3 style="margin:14px 0 8px">المصروفات حسب التصنيف</h3>' + tbl(['التصنيف', 'النوع', 'المبلغ'], Object.entries(s.byCategory).sort((a, b) => b[1] - a[1]).map(([c, v]) => '<tr><td>' + esc(c) + '</td><td>' + (rawCats().includes(c) ? 'مواد خام' : 'تشغيلي') + '</td><td>' + MH(v) + '</td></tr>')) +
+    '<h3 style="margin:14px 0 8px">نصيب الشريكين</h3>' + tbl(['الشريك', 'النسبة', 'النصيب', 'المسحوب', 'المتبقي'], sp.map(x => '<tr><td>' + esc(x.name) + '</td><td><span class="num">' + esc(N(x.pct)) + '%</span></td><td>' + MH(x.share) + '</td><td>' + MH(x.withdrawn) + '</td><td>' + MH(x.remaining) + '</td></tr>')) +
+    (s.days.length > 1 ? '<h3 style="margin:14px 0 8px">حسب اليوم</h3>' + tbl(['التاريخ', 'المبيعات', 'صافي الربح'], s.days.map(d => '<tr><td class="num">' + esc(d.date) + '</td><td>' + MH(d.sales) + '</td><td>' + MH(d.profit) + '</td></tr>')) : '') +
+    '<p class="mut" style="font-size:13px;margin-top:12px">أُنشئ في ' + esc(fmtT(Date.now())) + '</p>';
+  $('#r-exp').hidden = !downloads;
+}
+function loadScript(src) { return new Promise((ok, no) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function save(filename, data) { const r = await downloads.save({ filename, data }); if (r.status === 'saved') toast('تم تنزيل الملف.'); }
+async function exportXls() {
+  if (!lastRep) return; await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  const { p, s, open, close, sp, data } = lastRep, X = self.XLSX, wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  const add = (name, aoa) => { const ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = aoa[0].map(() => ({ wch: 22 })); X.utils.book_append_sheet(wb, ws, name); };
+  add('الملخص', [[lastRep.title, p.from + ' إلى ' + p.to], ['البند', 'المبلغ (أوقية)'], ['إجمالي المبيعات', s.sales], ['عدد الوجبات', s.count], ['تكلفة الوجبات المباعة', s.mealCost], ['الربح الإجمالي', s.gross], ['المصروفات التشغيلية', s.opExpenses], ['صافي الربح', s.net], ['مشتريات مواد خام', s.rawPurchases], ['المبالغ المسحوبة', s.withdrawals], ['رصيد الصندوق أول الفترة', open], ['رصيد الصندوق آخر الفترة', close], [], ['الشريك', 'النسبة %', 'النصيب', 'المسحوب', 'المتبقي'], ...sp.map(x => [x.name, x.pct, x.share, x.withdrawn, x.remaining])]);
+  add('الوجبات', [['الوجبة', 'العدد', 'المبيعات', 'التكلفة', 'الربح'], ...s.meals.map(m => [m.name, m.qty, m.sales, m.cost, m.profit])]);
+  add('المصروفات', [['التاريخ', 'التصنيف', 'البيان', 'المبلغ', 'ملاحظات'], ...data.expenses.filter(x => !x.void && x.date >= p.from && x.date <= p.to).sort((a, b) => a.date.localeCompare(b.date)).map(x => [x.date, x.category, x.name || '', x.amount, x.note || ''])]);
+  add('المبيعات', [['التاريخ', 'الوجبة', 'العدد', 'السعر', 'التكلفة', 'المبيعات', 'الربح'], ...data.sales.filter(x => !x.void && x.date >= p.from && x.date <= p.to).sort((a, b) => a.date.localeCompare(b.date)).flatMap(x => C.saleTotals(x.items).lines.map(l => [x.date, l.name, l.qty, l.price, l.cost, l.sales, l.profit]))]);
+  add('السحوبات', [['التاريخ', 'الشريك', 'المبلغ', 'ملاحظات'], ...data.withdrawals.filter(x => !x.void && x.date >= p.from && x.date <= p.to).map(x => [x.date, pName(x.partner), x.amount, x.note || ''])]);
+  add('حسب اليوم', [['التاريخ', 'المبيعات', 'صافي الربح'], ...s.days.map(d => [d.date, d.sales, d.profit])]);
+  await save('تقرير ' + p.from + ' - ' + p.to + '.xlsx', X.write(wb, { type: 'array', bookType: 'xlsx' }));
+}
+async function exportPdf() {
+  if (!lastRep) return;
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'); await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const box = document.createElement('div'); box.dir = 'rtl'; box.style.cssText = 'position:fixed;top:0;left:-10000px;width:820px;background:#fff;color:#111;padding:28px;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;color-scheme:light';
+  box.innerHTML = '<h1 style="font-size:22px;margin:0 0 4px">نظام إدارة المطعم والحسابات</h1>' + $('#r-out').innerHTML; document.body.appendChild(box);
+  box.querySelectorAll('.kpi').forEach(k => { k.style.background = '#fff'; k.style.color = '#111'; k.style.border = '1px solid #ccc'; });
+  try {
+    const cv = await self.html2canvas(box, { scale: 2, backgroundColor: '#ffffff' });
+    const pdf = new self.jspdf.jsPDF({ unit: 'pt', format: 'a4' }), W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight(), m = 24;
+    const pw = W - 2 * m, ph = H - 2 * m, scale = pw / cv.width, sliceH = Math.floor(ph / scale);
+    for (let y = 0, i = 0; y < cv.height; y += sliceH, i++) {
+      const c = document.createElement('canvas'); c.width = cv.width; c.height = Math.min(sliceH, cv.height - y); c.getContext('2d').drawImage(cv, 0, y, cv.width, c.height, 0, 0, cv.width, c.height);
+      if (i) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', m, m, pw, c.height * scale);
+    }
+    await save('تقرير ' + lastRep.p.from + ' - ' + lastRep.p.to + '.pdf', pdf.output('blob'));
+  } finally { box.remove(); }
+}
+async function backup() {
+  const out = { exportedAt: new Date().toISOString(), config: S.config };
+  for (const k of [...KINDS, 'counts', 'meals']) { const s = await db.collection(k).get(); out[k] = s.docs.map(d => ({ id: d.id, ...d.data() })); }
+  await save('نسخة احتياطية ' + today() + '.json', JSON.stringify(out, null, 1));
+}
+
+/* ---------- الأحداث ---------- */
+const ROUTES = ['home', 'sales', 'expenses', 'cash', 'partners', 'reports', 'meals', 'log'];
+function route() { const h = location.hash.slice(1), v = ROUTES.includes(h) ? h : 'home'; for (const r of ROUTES) $('#v-' + r).classList.toggle('on', r === v); document.querySelectorAll('#tabs a').forEach(a => { if (a.getAttribute('href') === '#' + v) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else a.removeAttribute('aria-current'); }); scrollTo(0, 0); }
+addEventListener('hashchange', route);
+
+const t0 = today();
+$('#s-date').value = t0; $('#e-date').value = t0; $('#m-date').value = t0; $('#w-date').value = t0; $('#r-ref').value = t0;
+$('#e-month').value = t0.slice(0, 7); $('#p-month').value = t0.slice(0, 7);
+$('#e-cat').innerHTML = CATS.map(c => '<option>' + esc(c) + '</option>').join('');
+
+$('#s-rows').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; const id = b.closest('.mrow').dataset.id, i = $('#q-' + CSS.escape(id)); const v = Math.max(0, C.qtyOf(i.value) + Number(b.dataset.d)); i.value = v || ''; draft[id] = v; calcSale(); });
+$('#s-rows').addEventListener('input', e => { const r = e.target.closest('.mrow'); if (!r) return; draft[r.dataset.id] = e.target.value; calcSale(); });
+$('#s-date').addEventListener('change', () => { if (editSale) setEditSale(null); renderSalesList(); });
+$('#s-clear').addEventListener('click', () => setEditSale(null));
+$('#s-save').addEventListener('click', e => guard(e.currentTarget, async () => {
+  const items = saleItems().map(i => ({ mealId: i.mealId, name: i.name, price: i.price, cost: i.cost, qty: i.qty })), d = $('#s-date').value;
+  if (!d) { toast('اختر التاريخ.', true); return; }
+  if (!items.length) { toast('أدخل عدد الوجبات المباعة أولاً.', true); return; }
+  const t = C.saleTotals(items);
+  if (editSale) { await modify('sales', editSale, { items, date: d }, 'تعديل'); toast('تم حفظ التعديل.'); }
+  else { await create('sales', { date: d, items }); toast('تم حفظ المبيعات: ' + M(t.sales) + ' • ربح ' + M(t.profit)); }
+  setEditSale(null);
+}));
+$('#s-list').addEventListener('click', e => {
+  const es = e.target.closest('[data-es]'), vs = e.target.closest('[data-vs]');
+  if (es) { setEditSale(S.sales.find(x => x.id === es.dataset.es)); scrollTo(0, 0); }
+  if (vs) voidRec('sales', S.sales.find(x => x.id === vs.dataset.vs), 'عملية بيع');
+});
+
+$('#e-form').addEventListener('submit', e => { e.preventDefault(); guard($('#e-save'), async () => {
+  const amt = Number($('#e-amt').value), er = C.validateAmount(amt); if (er.length) { toast(er[0], true); return; }
+  const body = { category: $('#e-cat').value, name: $('#e-name').value.trim() || $('#e-cat').value, amount: C.r2(amt), date: $('#e-date').value, note: $('#e-note').value.trim() };
+  if (!body.date) { toast('اختر التاريخ.', true); return; }
+  if (editExp) { await modify('expenses', editExp, body, 'تعديل'); toast('تم تعديل المصروف.'); } else { await create('expenses', body); toast('تم حفظ المصروف.'); }
+  resetExp();
+}); });
+$('#e-cancel').addEventListener('click', resetExp);
+$('#e-month').addEventListener('change', renderExp);
+$('#e-list').addEventListener('click', e => {
+  const ee = e.target.closest('[data-ee]'), ve = e.target.closest('[data-ve]');
+  if (ee) { const x = S.expenses.find(r => r.id === ee.dataset.ee); editExp = x; $('#e-cat').value = x.category; $('#e-name').value = x.name || ''; $('#e-amt').value = x.amount; $('#e-date').value = x.date; $('#e-note').value = x.note || ''; $('#e-h').textContent = 'تعديل مصروف'; $('#e-cancel').hidden = false; $('#e-save').textContent = 'حفظ التعديل'; $('#e-form').scrollIntoView({ block: 'start' }); }
+  if (ve) voidRec('expenses', S.expenses.find(r => r.id === ve.dataset.ve), 'مصروف');
+});
+$('#e-raw').addEventListener('change', e => { const c = e.target.dataset.raw; if (!c || !me.owner || !S.config) return; guard(null, async () => {
+  const set = new Set(rawCats()); e.target.checked ? set.add(c) : set.delete(c);
+  await db.doc('config/main').set({ ...S.config, rawCats: CATS.filter(x => set.has(x)) }); toast('تم تحديث طريقة الاحتساب.');
+}); });
+
+$('#k-amt').addEventListener('input', kDiff);
+$('#k-form').addEventListener('submit', e => { e.preventDefault(); guard($('#k-save'), async () => {
+  if (!S.config) { toast('أدخل الإعدادات الأساسية أولاً.', true); return; }
+  const v = $('#k-amt').value; if (v === '' || !(Number(v) >= 0)) { toast('أدخل المبلغ المعدود.', true); return; }
+  const now = Date.now(), t = today(), exp = C.balance(DATA(), S.counts, S.config, t, now).balance, counted = C.r2(Number(v)), diff = C.r2(counted - exp);
+  await db.collection('counts').doc().set({ date: t, at: now, counted, expected: exp, diff, note: $('#k-note').value.trim(), by: me.id || '', history: [{ t: now, by: me.id || '', a: 'إضافة' }] });
+  $('#k-form').reset(); kDiff(); toast(diff === 0 ? 'تم الجرد: الصندوق مطابق.' : 'تم الجرد. ' + (diff < 0 ? 'عجز ' : 'زيادة ') + M(Math.abs(diff)));
+}); });
+$('#m-form').addEventListener('submit', e => { e.preventDefault(); guard(e.submitter, async () => {
+  const amt = Number($('#m-amt').value), er = C.validateAmount(amt); if (er.length) { toast(er[0], true); return; }
+  await create('moves', { dir: $('#m-dir').value, amount: C.r2(amt), date: $('#m-date').value, note: $('#m-note').value.trim() });
+  $('#m-form').reset(); $('#m-date').value = today(); toast('تم حفظ الحركة.');
+}); });
+$('#c-list').addEventListener('click', e => { const b = e.target.closest('[data-vc]'); if (!b) return; const [k, id] = b.dataset.vc.split(':'); voidRec(k, S[k].find(x => x.id === id), k === 'counts' ? 'جرد' : 'حركة صندوق'); });
+
+$('#w-form').addEventListener('submit', e => { e.preventDefault(); guard($('#w-save'), async () => {
+  const amt = Number($('#w-amt').value), er = C.validateAmount(amt); if (er.length) { toast(er[0], true); return; }
+  await create('withdrawals', { partner: $('#w-p').value, amount: C.r2(amt), date: $('#w-date').value, note: $('#w-note').value.trim() });
+  const p = $('#w-p').value; $('#w-form').reset(); $('#w-p').value = p; $('#w-date').value = today(); toast('تم تسجيل السحب.');
+}); });
+$('#w-list').addEventListener('click', e => { const b = e.target.closest('[data-vw]'); if (b) voidRec('withdrawals', S.withdrawals.find(x => x.id === b.dataset.vw), 'سحب'); });
+$('#p-month').addEventListener('change', renderPartners);
+$('#cfg-form').addEventListener('submit', e => { e.preventDefault(); guard($('#cf-save'), async () => {
+  if (!me.owner) return;
+  const ps = [{ id: 'p1', name: $('#cf-n1').value.trim(), pct: Number($('#cf-p1').value), capital: C.r2($('#cf-c1').value) }, { id: 'p2', name: $('#cf-n2').value.trim(), pct: Number($('#cf-p2').value), capital: C.r2($('#cf-c2').value) }];
+  const er = C.validatePartners(ps); if (!ps[0].name || !ps[1].name) er.push('أدخل اسمي الشريكين');
+  if (!($('#cf-open').value !== '' && Number($('#cf-open').value) >= 0)) er.push('أدخل رصيد الصندوق الافتتاحي (صفر إن لم يوجد)');
+  if (!$('#cf-start').value) er.push('أدخل تاريخ بدء العمل');
+  $('#cf-err').textContent = er.join(' • '); if (er.length) return;
+  const old = S.config || {}, now = Date.now(), next = { ...old, partners: ps, openingCash: C.r2($('#cf-open').value), startDate: $('#cf-start').value, ownerId: old.ownerId || me.id || '', rawCats: old.rawCats || DEF_RAW };
+  next.history = [...(old.history || []).slice(-50), { t: now, by: me.id || '', a: old.partners ? 'تعديل الإعدادات' : 'الإعداد الأولي' }];
+  await db.doc('config/main').set(next); toast('تم حفظ الإعدادات.');
+}); });
+
+['ml-price', 'ml-cost'].forEach(i => $('#' + i).addEventListener('input', mlPrev));
+$('#ml-form').addEventListener('submit', e => { e.preventDefault(); guard($('#ml-save'), async () => {
+  const m = { name: $('#ml-name').value.trim(), price: $('#ml-price').value === '' ? '' : C.r2($('#ml-price').value), cost: $('#ml-cost').value === '' ? '' : C.r2($('#ml-cost').value) };
+  const er = C.validateMeal(m); $('#ml-err').textContent = er.join(' • '); if (er.length) return;
+  if (S.meals.some(x => !x.archived && x.name === m.name && (!editMeal || x.id !== editMeal.id))) { $('#ml-err').textContent = 'توجد وجبة بنفس الاسم.'; return; }
+  if (editMeal) { await modify('meals', editMeal, m, 'تعديل'); toast('تم تعديل الوجبة.'); } else { await create('meals', { ...m, archived: false, order: S.meals.length }); toast('تمت إضافة ' + m.name + '.'); }
+  resetMeal();
+}); });
+$('#ml-cancel').addEventListener('click', resetMeal);
+$('#ml-list').addEventListener('click', e => {
+  const em = e.target.closest('[data-em]'), am = e.target.closest('[data-am]');
+  if (em) { const m = S.meals.find(x => x.id === em.dataset.em); editMeal = m; $('#ml-name').value = m.name; $('#ml-price').value = m.price; $('#ml-cost').value = m.cost; $('#ml-h').textContent = 'تعديل وجبة: ' + m.name; $('#ml-cancel').hidden = false; mlPrev(); $('#ml-form').scrollIntoView({ block: 'start' }); }
+  if (am) { const m = S.meals.find(x => x.id === am.dataset.am); guard(null, async () => { await modify('meals', m, { archived: !m.archived }, m.archived ? 'إرجاع' : 'حذف من القائمة'); toast(m.archived ? 'أُرجعت الوجبة.' : 'حُذفت الوجبة من قائمة البيع (المبيعات السابقة محفوظة).'); }); }
+});
+
+$('#r-kind').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; rKind = b.dataset.k; document.querySelectorAll('#r-kind button').forEach(x => x.setAttribute('aria-pressed', x === b)); const c = rKind === 'custom'; $('#r-refl').hidden = c; $('#r-froml').hidden = !c; $('#r-tol').hidden = !c; });
+$('#r-run').addEventListener('click', e => guard(e.currentTarget, runReport));
+$('#r-xls').addEventListener('click', e => guard(e.currentTarget, exportXls));
+$('#r-pdf').addEventListener('click', e => guard(e.currentTarget, exportPdf));
+$('#l-kind').addEventListener('change', () => { logSig = ''; renderLog(); });
+$('#l-backup').addEventListener('click', e => { if (!downloads) { toast('التنزيل غير متاح في هذا العرض.', true); return; } guard(e.currentTarget, backup); });
+
+$('#logout').addEventListener('click', () => self.AppDB.logout());
+$('#l-import').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; guard(null, async () => {
+  if (!me.owner) { toast('الاستيراد من صلاحية المالك فقط.', true); return; }
+  let j; try { j = JSON.parse(await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsText(f); })); } catch { toast('الملف ليس نسخة احتياطية صالحة.', true); return; }
+  const rows = []; for (const k of [...KINDS, 'counts', 'meals']) for (const x of j[k] || []) { const { id, ...d } = x; if (id) rows.push({ col: k, id, data: d }); }
+  if (j.config) rows.push({ col: 'config', id: 'main', data: { ...j.config, ownerId: me.id } });
+  const ok = await ask('استيراد نسخة احتياطية', '<p>سيتم استيراد ' + rows.length + ' سجلاً. السجلات الموجودة بنفس المعرّف تُستبدل، والباقي يبقى كما هو.</p>', false, 'استيراد');
+  if (!ok) return; await self.AppDB.db().importAll(rows); toast('تم استيراد ' + rows.length + ' سجلاً.');
+}); });
+route(); boot();
+}
+</script>
+</body>
+</html>
