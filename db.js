@@ -27,7 +27,7 @@
   }
   function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
   function col(c) { return cache[c] || (cache[c] = {}); }
-  function mkErr(e) { var x = new Error((e && e.message) || 'db'); x.code = (e && e.code === '42501') ? 'invalid_argument' : 'unavailable'; return x; }
+  function mkErr(e) { var x = new Error(((e && e.code) ? e.code + ': ' : '') + ((e && e.message) || 'db')); x.code = (e && e.code === '42501') ? 'invalid_argument' : 'unavailable'; return x; }
 
   /* ---------- الإشعارات ---------- */
   function docSnap(c, id) { var d = col(c)[id]; return { exists: !!d, id: id, data: function () { return clone(d); }, metadata: { fromCache: false } }; }
@@ -143,7 +143,7 @@
   function show(id) { ['#au-setup', '#au-login'].forEach(function (s) { $(s).hidden = s !== id; }); $('#auth').hidden = !id; }
   function msg(t, bad) { var m = $('#au-msg'); m.textContent = t || ''; m.className = bad ? 'bad' : 'mut'; }
   function connect(url, key) {
-    var inf = $('#au-info'); if (inf) inf.textContent = 'v3 • ' + url + ' • ' + key.slice(0, 14) + '…';
+    var inf = $('#au-info'); if (inf) inf.textContent = 'v4 • ' + url + ' • ' + key.slice(0, 14) + '…';
     sb = self.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
     return sb.auth.getSession().then(function (r) {
       session = r.data && r.data.session;
@@ -159,7 +159,7 @@
       readyRes({ use: function (n) { return Promise.resolve(n === 'db' ? db : n === 'user' ? user : n === 'downloads' ? downloads : null); } });
     }).catch(function (e) {
       console.error(e); show('#au-login');
-      msg('تعذّر الوصول إلى البيانات. تأكد من تنفيذ ملف schema.sql في Supabase ومن الإنترنت.', true);
+      msg('تعذّر الوصول إلى البيانات. تأكد من تنفيذ ملف schema.sql في Supabase ومن الإنترنت. (' + ((e && (e.message || e.code)) || '') + ')', true);
     });
   }
   function init() {

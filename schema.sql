@@ -11,6 +11,10 @@ create index if not exists records_col_date on public.records (col, date);
 
 alter table public.records enable row level security;
 
+-- صلاحيات الوصول عبر Data API (ضرورية في المشاريع الجديدة)
+grant usage on schema public to authenticated;
+grant select, insert, update on public.records to authenticated;
+
 drop policy if exists "signed-in users read" on public.records;
 drop policy if exists "signed-in users write" on public.records;
 drop policy if exists "signed-in users update" on public.records;
