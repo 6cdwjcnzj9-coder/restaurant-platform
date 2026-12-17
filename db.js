@@ -16,6 +16,15 @@
     var s = ''; for (var i = 0; i < 20; i++) s += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36));
     return s;
   }
+  /* يقبل الرابط بأي شكل نُسخ به (مع /rest/v1 أو رابط لوحة التحكم) ويعيده إلى https://REF.supabase.co */
+  function fixUrl(u) {
+    u = String(u || '').trim();
+    var m = u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
+    if (m) return 'https://' + m[1] + '.supabase.co';
+    if (!/^https?:\/\//i.test(u) && /^[a-z0-9]{10,}$/i.test(u)) return 'https://' + u + '.supabase.co';
+    m = u.match(/^(https?:\/\/[^\/?#\s]+)/i);
+    return m ? m[1].replace(/^http:/i, 'https:') : u;
+  }
   function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
   function col(c) { return cache[c] || (cache[c] = {}); }
   function mkErr(e) { var x = new Error((e && e.message) || 'db'); x.code = (e && e.code === '42501') ? 'invalid_argument' : 'unavailable'; return x; }
@@ -154,15 +163,15 @@
   }
   function init() {
     if (!self.supabase) { show('#au-setup'); msg('تعذّر تحميل مكتبة Supabase. تأكد من الإنترنت ثم أعد تحميل الصفحة.', true); return; }
-    var url = CFG.SUPABASE_URL || lsGet(LS_URL), key = CFG.SUPABASE_ANON_KEY || lsGet(LS_KEY);
+    var url = fixUrl(CFG.SUPABASE_URL || lsGet(LS_URL)), key = CFG.SUPABASE_ANON_KEY || lsGet(LS_KEY);
     if (!url || !key) { show('#au-setup'); return; }
     connect(url, key).catch(function (e) { console.error(e); show('#au-setup'); msg('بيانات الربط غير صحيحة.', true); });
   }
   document.addEventListener('DOMContentLoaded', function () {
     $('#au-setup').addEventListener('submit', function (e) {
       e.preventDefault();
-      var url = $('#au-url').value.trim().replace(/\/+$/, ''), key = $('#au-key').value.trim();
-      if (!/^https:\/\/.+/.test(url) || key.length < 20) { msg('أدخل رابط المشروع ومفتاح anon/publishable كما هما في Supabase.', true); return; }
+      var url = fixUrl($('#au-url').value), key = $('#au-key').value.trim();
+      if (!/^https:\/\/[^\/]+$/.test(url) || key.length < 20) { msg('أدخل رابط المشروع ومفتاح anon/publishable كما هما في Supabase.', true); return; }
       lsSet(LS_URL, url); lsSet(LS_KEY, key); msg('');
       connect(url, key).catch(function () { msg('تعذّر الاتصال. تحقق من الرابط والمفتاح.', true); });
     });
