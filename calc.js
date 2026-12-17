@@ -116,6 +116,22 @@
     });
   }
 
+  /* سعر الوحدة لمكوّن: سعر الشراء ÷ الكمية المشتراة */
+  function unitPrice(i) { const q = Number(i && i.packQty); return q > 0 ? (Number(i.packPrice) || 0) / q : 0; }
+  /* تكلفة وصفة: recipe=[{ingId,qty}] لعدد yieldN من الوجبات، + extra لكل وجبة */
+  function recipeCost(recipe, ings, yieldN, extra) {
+    const by = {}; for (const i of ings || []) by[i.id] = i;
+    let t = 0; const lines = [];
+    (recipe || []).forEach((r, k) => {
+      const i = by[r.ingId], q = Number(r.qty);
+      if (!i || !(q > 0)) return;
+      const up = unitPrice(i), lc = up * q; t += lc;
+      lines.push({ k, ingId: i.id, name: i.name, unit: i.unit, qty: q, unitPrice: r2(up), cost: r2(lc) });
+    });
+    const y = Math.max(1, Math.floor(Number(yieldN)) || 1), ex = r2(Math.max(0, Number(extra) || 0));
+    return { lines, total: r2(t), yield: y, extra: ex, perMeal: r2(t / y + ex) };
+  }
+
   function validateMeal(m) {
     const e = [];
     if (!m.name || !String(m.name).trim()) e.push('اسم الوجبة مطلوب');
@@ -145,6 +161,6 @@
   }
 
   const C = { r2, toC, fromC, qtyOf, saleTotals, summarize, balance, anchorFor, splitProfit,
-    validateMeal, validateAmount, validatePartners, fmtD, parseD, addDays, period };
+    validateMeal, validateAmount, unitPrice, recipeCost, validatePartners, fmtD, parseD, addDays, period };
   if (typeof module !== 'undefined' && module.exports) module.exports = C; else root.Calc = C;
 })(typeof self !== 'undefined' ? self : this);

@@ -2,8 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>نظام إدارة المطعم والحسابات</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="المطعم">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#111214">
 <meta name="claude:search" content="نظام محاسبي عربي لمطعم وجبات تقليدية: تسجيل المبيعات اليومية حسب الوجبة مع حساب التكلفة والربح تلقائياً، والمصروفات، وصندوق النقد والجرد، وحصص الشريكين وسحوباتهما، وتقارير يومية وشهرية وسنوية قابلة للتصدير. واجهة من اليمين إلى اليسار بأزرار كبيرة تعمل على الهاتف والحاسوب. يشبه برامج نقاط البيع ودفاتر الحسابات للمطاعم الصغيرة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -220,12 +228,29 @@ section.v{display:none}section.v.on{display:grid;gap:16px}
 </section>
 
 <!-- ================= الوجبات ================= -->
-<style>.mcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}.mc{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;background:var(--card)}.mc b{font-size:19px}.mc.off{opacity:.6}</style>
+<style>.rrow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;align-items:end}.rrow small{grid-column:1/-1;color:var(--mut)}.rrow .x{width:44px;min-height:48px;padding:0}.mcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}.mc{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;background:var(--card)}.mc b{font-size:19px}.mc.off{opacity:.6}</style>
 <section class="v" id="v-meals">
   <h1 style="font-size:clamp(28px,5vw,40px)">الوجبات والأسعار</h1>
+  <details class="card" id="ig-card"><summary style="cursor:pointer;min-height:32px"><b style="font-size:19px">المكونات وأسعار الشراء</b> <span class="mut" id="ig-count"></span></summary>
+    <p class="mut" style="margin:10px 0">سجّل ما تشتريه وسعره، مثل كيس الأرز أو صندوق الحوت. تُحسب منه تكلفة كل وجبة تلقائياً، وعند تغيّر سعر الشراء تتحدّث تكاليف الوجبات وحدها.</p>
+    <form id="ig-form" class="grid">
+      <div class="row"><label>اسم المكوّن<input id="ig-name" required maxlength="40" placeholder="مثال: الأرز"></label><label>الوحدة<select id="ig-unit"><option>كغ</option><option>لتر</option><option>حبة</option><option>علبة</option><option>قنينة غاز</option><option>حزمة</option></select></label></div>
+      <div class="row"><label>الكمية المشتراة (بالوحدة)<input id="ig-qty" type="number" inputmode="decimal" min="0" step="any" required placeholder="مثال: 50"></label><label>سعر الشراء الكلي<input id="ig-price" type="number" inputmode="decimal" min="0" step="any" required placeholder="مثال: 22000"></label></div>
+      <div id="ig-prev" class="mut">سعر الوحدة: —</div>
+      <div id="ig-err" class="bad"></div>
+      <div class="row"><button class="btn p" type="submit" id="ig-save">حفظ المكوّن</button><button class="btn" type="button" id="ig-cancel" hidden>إلغاء التعديل</button></div>
+    </form>
+    <div id="ig-list" style="margin-top:12px"></div>
+  </details>
   <div class="card"><h2 id="ml-h">إضافة وجبة</h2>
     <form id="ml-form" class="grid">
       <div class="row"><label>اسم الوجبة<input id="ml-name" required maxlength="40" placeholder="مثال: المارو"></label><label>سعر البيع<input id="ml-price" type="number" inputmode="decimal" min="0" step="any" required></label><label>تكلفة إعداد الوجبة الواحدة<input id="ml-cost" type="number" inputmode="decimal" min="0" step="any" required></label></div>
+      <details id="ml-rec" style="border:1.5px solid var(--line);border-radius:12px;padding:12px"><summary style="cursor:pointer;font-weight:600;min-height:28px">حساب التكلفة من المكونات <span class="mut" style="font-weight:400">(اختياري)</span></summary>
+        <div id="ml-rows" class="grid" style="margin-top:10px"></div>
+        <button type="button" class="btn s" id="ml-add" style="margin-top:8px">+ إضافة مكوّن للوصفة</button>
+        <div class="row" style="margin-top:10px"><label>الوصفة تكفي لعدد وجبات<input id="ml-yield" type="number" inputmode="numeric" min="1" step="1" value="1"></label><label>تكاليف أخرى لكل وجبة (تغليف، خبز…)<input id="ml-extra" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label></div>
+        <div id="ml-rcost" class="mut" style="margin-top:8px"></div>
+      </details>
       <div id="ml-prev" class="mut">الربح في الوجبة: —</div>
       <div id="ml-err" class="bad"></div>
       <div class="row"><button class="btn p" type="submit" id="ml-save">حفظ الوجبة</button><button class="btn" type="button" id="ml-cancel" hidden>إلغاء التعديل</button></div>
@@ -239,7 +264,7 @@ section.v{display:none}section.v.on{display:grid;gap:16px}
 <section class="v" id="v-log">
   <h1 style="font-size:clamp(28px,5vw,40px)">سجل العمليات</h1>
   <div class="card grid">
-    <div class="row"><label style="max-width:260px">النوع<select id="l-kind"><option value="">الكل</option><option value="sales">المبيعات</option><option value="expenses">المصروفات</option><option value="withdrawals">السحوبات</option><option value="moves">حركات الصندوق</option><option value="counts">الجرد</option><option value="meals">الوجبات</option></select></label><button class="btn" id="l-backup" style="flex:0 1 260px">تنزيل نسخة احتياطية كاملة</button><label class="btn" id="l-importl" style="flex:0 1 260px;color:var(--ink);font-size:16px;display:inline-flex">استيراد نسخة احتياطية<input type="file" id="l-import" accept=".json,application/json" hidden></label></div>
+    <div class="row"><label style="max-width:260px">النوع<select id="l-kind"><option value="">الكل</option><option value="sales">المبيعات</option><option value="expenses">المصروفات</option><option value="withdrawals">السحوبات</option><option value="moves">حركات الصندوق</option><option value="counts">الجرد</option><option value="meals">الوجبات</option><option value="ingredients">المكونات</option></select></label><button class="btn" id="l-backup" style="flex:0 1 260px">تنزيل نسخة احتياطية كاملة</button><label class="btn" id="l-importl" style="flex:0 1 260px;color:var(--ink);font-size:16px;display:inline-flex">استيراد نسخة احتياطية<input type="file" id="l-import" accept=".json,application/json" hidden></label></div>
     <small class="mut">لا تُحذف أي عملية مالية نهائياً: الإلغاء والتعديل يُسجَّلان مع الاسم والوقت والقيمة السابقة. يعرض السجل العمليات من بداية الشهر الماضي، والنسخة الاحتياطية تشمل كل البيانات.</small>
     <div id="l-list"></div>
   </div>
@@ -277,9 +302,9 @@ section.v{display:none}section.v.on{display:grid;gap:16px}
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=4"></script>
-<script src="db.js?v=4"></script>
-<script src="calc.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="db.js?v=5"></script>
+<script src="calc.js?v=5"></script>
 <script>
 {
 const C = self.Calc;
@@ -294,12 +319,12 @@ const firstOfPrevMonth = t => C.period('month', C.addDays(C.period('month', t).f
 const KINDS = ['sales', 'expenses', 'withdrawals', 'moves'];
 const CATS = ['شراء الأرز', 'شراء الحوت', 'شراء اللحوم', 'الخضروات', 'الزيت', 'الغاز', 'الكهرباء', 'الماء', 'أجور العمال', 'الإيجار', 'النقل', 'مصروفات أخرى'];
 const DEF_RAW = ['شراء الأرز', 'شراء الحوت', 'شراء اللحوم', 'الخضروات', 'الزيت'];
-const KIND_AR = { sales: 'مبيعات', expenses: 'مصروف', withdrawals: 'سحب شخصي', moves: 'حركة صندوق', counts: 'جرد', meals: 'وجبة' };
+const KIND_AR = { sales: 'مبيعات', expenses: 'مصروف', withdrawals: 'سحب شخصي', moves: 'حركة صندوق', counts: 'جرد', ingredients: 'مكوّن', meals: 'وجبة' };
 const fmtT = t => { try { return new Date(t).toLocaleString('ar', { dateStyle: 'medium', timeStyle: 'short', numberingSystem: 'latn' }); } catch { return ''; } };
 
-const S = { config: null, cfgReady: false, meals: [], sales: [], expenses: [], withdrawals: [], moves: [], counts: [], ready: {}, names: {}, win: null, unsubs: [] };
+const S = { config: null, cfgReady: false, meals: [], ingredients: [], sales: [], expenses: [], withdrawals: [], moves: [], counts: [], ready: {}, names: {}, win: null, unsubs: [] };
 const me = { id: null, owner: false };
-let db = null, user = null, downloads = null, draft = {}, editSale = null, editExp = null, editMeal = null;
+let db = null, user = null, downloads = null, draft = {}, editSale = null, editExp = null, editMeal = null, editIng = null, recipe = [];
 
 /* ---------- واجهة مساعدة ---------- */
 let tt;
@@ -366,6 +391,7 @@ async function boot() {
     S.config = s.exists ? s.data() : null; if (!s.metadata.fromCache) { S.cfgReady = true; clearTimeout(lt); $('#dot').className = 'dot on'; }
     fillCfg(); ensureWindow(); schedule();
   }, onErr);
+  db.collection('ingredients').onSnapshot(s => { S.ingredients = s.docs.map(d => ({ id: d.id, ...d.data() })); schedule(); }, onErr);
   db.collection('meals').onSnapshot(s => { S.meals = s.docs.map(d => ({ id: d.id, ...d.data() })); S.ready.meals = true; schedule(); }, onErr);
   db.collection('counts').onSnapshot(s => { S.counts = s.docs.map(d => ({ id: d.id, ...d.data() })); if (!s.metadata.fromCache) S.ready.counts = true; ensureWindow(); schedule(); }, onErr);
   if (user) { const n = await user.me?.(); if (n && n.name && me.id) S.names[me.id] = n.name; }
@@ -393,7 +419,7 @@ function render() {
   if (S.cfgReady && !S.config) { g.hidden = false; g.textContent = me.owner ? 'مرحباً! ابدأ بإدخال الإعدادات الأساسية في قسم «الشراكة» (الأسماء، النسب، رصيد الصندوق الافتتاحي)، ثم أضف الوجبات وأسعارها في قسم «الوجبات».' : 'بانتظار أن يُدخل المالك الإعدادات الأساسية للمنصة.'; }
   else if (S.config && !S.meals.some(m => !m.archived)) { g.hidden = false; g.textContent = me.owner ? 'أضف الوجبات وأسعارها في قسم «الوجبات» لتتمكن من تسجيل المبيعات.' : 'لم يُضف المالك أي وجبة بعد.'; }
   else if (g.textContent.startsWith('مرحباً') || g.textContent.startsWith('بانتظار') || g.textContent.startsWith('أضف') || g.textContent.startsWith('لم يُضف')) g.hidden = true;
-  renderHome(); renderSalesRows(); renderSalesList(); renderExp(); renderCash(); renderPartners(); renderMeals(); renderLog(); resolveNames();
+  renderHome(); renderSalesRows(); renderSalesList(); renderExp(); renderCash(); renderPartners(); renderMeals(); renderIngs(); renderRecipe(); renderLog(); resolveNames();
 }
 function kpi(label, val, sub, hi) { return '<div class="kpi' + (hi ? ' hi' : '') + '"><span>' + esc(label) + '</span><b>' + MH(val) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; }
 
@@ -515,14 +541,54 @@ function renderPartners() {
 /* ----- الوجبات ----- */
 function renderMeals() {
   const list = S.meals.slice().sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || (a.order || 0) - (b.order || 0));
-  $('#ml-list').innerHTML = list.length ? list.map(m => '<div class="mc' + (m.archived ? ' off' : '') + '"><b>' + esc(m.name) + (m.archived ? ' <span class="tag">محذوفة من القائمة</span>' : '') + '</b><div>سعر البيع: ' + MH(m.price) + '</div><div>التكلفة: ' + MH(m.cost) + '</div><div>الربح في الوجبة: <b class="' + (m.price - m.cost < 0 ? 'bad' : 'ok') + '">' + MH(C.r2(m.price - m.cost)) + '</b></div>' +
+  $('#ml-list').innerHTML = list.length ? list.map(m => '<div class="mc' + (m.archived ? ' off' : '') + '"><b>' + esc(m.name) + (m.archived ? ' <span class="tag">محذوفة من القائمة</span>' : '') + '</b><div>سعر البيع: ' + MH(m.price) + '</div><div>التكلفة: ' + MH(m.cost) + (m.recipe && m.recipe.length ? ' <span class="tag">من ' + m.recipe.length + ' مكونات</span>' : '') + '</div><div>الربح في الوجبة: <b class="' + (m.price - m.cost < 0 ? 'bad' : 'ok') + '">' + MH(C.r2(m.price - m.cost)) + '</b></div>' +
     (me.owner ? '<div class="row"><button class="btn s" data-em="' + esc(m.id) + '">تعديل</button><button class="btn s ' + (m.archived ? '' : 'd') + '" data-am="' + esc(m.id) + '">' + (m.archived ? 'إرجاع' : 'حذف') + '</button></div>' : '') + '</div>').join('')
     : '<div class="empty card">لا توجد وجبات. ' + (me.owner ? 'أضف أول وجبة من النموذج أعلاه.' : '') + '</div>';
-  $('#ml-form').querySelectorAll('input,button').forEach(e => e.disabled = !me.owner);
+  $('#ml-form').querySelectorAll('input,button,select').forEach(e => e.disabled = !me.owner);
+  $('#ig-form').querySelectorAll('input,button,select').forEach(e => e.disabled = !me.owner);
   if (!me.owner) $('#ml-h').textContent = 'إضافة وتعديل الوجبات من صلاحية المالك';
 }
 function mlPrev() { const p = Number($('#ml-price').value), c = Number($('#ml-cost').value); $('#ml-prev').innerHTML = $('#ml-price').value && $('#ml-cost').value !== '' ? 'الربح في الوجبة: <b class="' + (p - c < 0 ? 'bad' : 'ok') + '">' + MH(C.r2(p - c)) + '</b>' + (p > 0 ? ' (' + N(C.r2((p - c) / p * 100)) + '% من السعر)' : '') : 'الربح في الوجبة: —'; }
-function resetMeal() { editMeal = null; $('#ml-form').reset(); $('#ml-h').textContent = 'إضافة وجبة'; $('#ml-cancel').hidden = true; $('#ml-err').textContent = ''; mlPrev(); }
+function resetMeal() { editMeal = null; $('#ml-form').reset(); $('#ml-h').textContent = 'إضافة وجبة'; $('#ml-cancel').hidden = true; $('#ml-err').textContent = ''; recipe = []; recKey = ''; $('#ml-rec').open = false; renderRecipe(); mlPrev(); }
+
+/* ----- المكونات والوصفات ----- */
+const activeIngs = () => S.ingredients.filter(i => !i.archived).sort((a, b) => String(a.name).localeCompare(b.name, 'ar'));
+function renderIngs() {
+  const list = S.ingredients.slice().sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || String(a.name).localeCompare(b.name, 'ar'));
+  $('#ig-count').textContent = activeIngs().length ? '(' + activeIngs().length + ')' : '';
+  $('#ig-list').innerHTML = list.length ? '<table class="stack"><thead><tr><th>المكوّن</th><th>الشراء</th><th>سعر الوحدة</th><th>تدخل في</th><th></th></tr></thead><tbody>' + list.map(i => {
+    const used = S.meals.filter(m => !m.archived && (m.recipe || []).some(r => r.ingId === i.id)).map(m => m.name);
+    return '<tr' + (i.archived ? ' class="mut"' : '') + '><td><b>' + esc(i.name) + '</b>' + (i.archived ? ' <span class="tag">محذوف</span>' : '') + '</td><td>' + esc(N(i.packQty) + ' ' + i.unit) + ' بـ ' + MH(i.packPrice) + '</td><td>' + MH(C.unitPrice(i)) + ' <small class="mut">/ ' + esc(i.unit) + '</small></td><td>' + esc(used.join('، ') || '—') + '</td><td>' +
+      (me.owner ? '<button class="btn s" data-ei="' + esc(i.id) + '">تعديل السعر</button> <button class="btn s' + (i.archived ? '' : ' d') + '" data-ai="' + esc(i.id) + '">' + (i.archived ? 'إرجاع' : 'حذف') + '</button>' : '') + '</td></tr>';
+  }).join('') + '</tbody></table>' : '<div class="empty">لم تُضف مكونات بعد.</div>';
+}
+function igPrev() { const q = Number($('#ig-qty').value), p = Number($('#ig-price').value); $('#ig-prev').innerHTML = q > 0 && $('#ig-price').value !== '' ? 'سعر الوحدة: ' + MH(C.r2(p / q)) + ' لكل ' + esc($('#ig-unit').value) : 'سعر الوحدة: —'; }
+function resetIng() { editIng = null; $('#ig-form').reset(); $('#ig-save').textContent = 'حفظ المكوّن'; $('#ig-cancel').hidden = true; $('#ig-err').textContent = ''; igPrev(); }
+let recKey = '';
+function renderRecipe() {
+  const ings = activeIngs(), key = JSON.stringify([ings.map(i => [i.id, i.name, i.unit]), recipe.length, me.owner]);
+  if (key !== recKey) {
+    recKey = key;
+    const opts = r => '<option value="">— اختر —</option>' + ings.concat(S.ingredients.filter(i => i.archived && i.id === r.ingId)).map(i => '<option value="' + esc(i.id) + '"' + (i.id === r.ingId ? ' selected' : '') + '>' + esc(i.name + ' (' + i.unit + ')') + '</option>').join('');
+    $('#ml-rows').innerHTML = !ings.length && !recipe.length ? '<div class="mut">أضف المكونات أولاً من بطاقة «المكونات وأسعار الشراء» أعلاه.</div>' :
+      recipe.map((r, k) => '<div class="rrow" data-k="' + k + '"><label>المكوّن<select data-f="ingId">' + opts(r) + '</select></label><label>الكمية<input data-f="qty" type="number" inputmode="decimal" min="0" step="any" value="' + esc(r.qty) + '"></label><button type="button" class="btn x d" data-rm="' + k + '" aria-label="حذف">×</button><small></small></div>').join('');
+    $('#ml-add').disabled = !me.owner || !ings.length;
+  }
+  calcRecipe();
+}
+function recipeNow() { return C.recipeCost(recipe, S.ingredients, $('#ml-yield').value, $('#ml-extra').value); }
+function calcRecipe() {
+  const r = recipeNow(), on = r.lines.length > 0;
+  document.querySelectorAll('#ml-rows .rrow').forEach(row => { const k = Number(row.dataset.k), l = r.lines.find(x => x.k === k), sm = row.querySelector('small'); sm.textContent = l ? N(l.qty) + ' ' + l.unit + ' × ' + N(l.unitPrice) + ' = ' + M(l.cost) : ''; });
+  $('#ml-rcost').innerHTML = on ? 'تكلفة الوصفة كاملة: ' + MH(r.total) + ' ÷ ' + esc(N(r.yield)) + ' وجبة' + (r.extra ? ' + ' + MH(r.extra) + ' أخرى' : '') + ' = <b>' + MH(r.perMeal) + '</b> للوجبة الواحدة' : 'أضف مكونات الوصفة وكمياتها لتُحسب التكلفة تلقائياً.';
+  const c = $('#ml-cost'); c.readOnly = on; c.style.background = on ? 'var(--soft)' : '';
+  if (on) { c.value = r.perMeal; mlPrev(); }
+}
+async function recostMeals(ingId) {
+  const hit = S.meals.filter(m => (m.recipe || []).some(r => r.ingId === ingId));
+  for (const m of hit) { const c = C.recipeCost(m.recipe, S.ingredients, m.yield, m.extra).perMeal; if (c !== m.cost) await modify('meals', m, { cost: c }, 'تحديث التكلفة من سعر المكونات'); }
+  return hit.length;
+}
 
 /* ----- السجل ----- */
 function describe(k, x) {
@@ -532,13 +598,14 @@ function describe(k, x) {
   if (k === 'moves') return (x.dir === 'in' ? 'إدخال ' : 'إخراج ') + M(x.amount) + ' — ' + (x.note || '');
   if (k === 'counts') return 'جرد: معدود ' + M(x.counted) + '، الفرق ' + N(x.diff);
   if (k === 'meals') return 'وجبة ' + x.name + ': سعر ' + N(x.price) + '، تكلفة ' + N(x.cost);
+  if (k === 'ingredients') return x.name + ': ' + N(x.packQty) + ' ' + x.unit + ' بـ ' + M(x.packPrice);
   return '';
 }
 function fmtBefore(b) { if (!b) return ''; const parts = []; for (const k in b) { if (k === 'items') parts.push('الوجبات السابقة: ' + (b.items || []).map(i => i.name + ' ×' + i.qty).join('، ')); else if (b[k] != null && k !== 'void' && !k.startsWith('void')) parts.push(k + ': ' + (typeof b[k] === 'object' ? JSON.stringify(b[k]) : b[k])); } return parts.join(' • '); }
 let logSig = '';
 function renderLog() {
   const f = $('#l-kind').value, ev = [];
-  for (const k of [...KINDS, 'counts', 'meals']) { if (f && f !== k) continue; for (const x of S[k]) for (const h of x.history || []) ev.push({ k, x, h }); }
+  for (const k of [...KINDS, 'counts', 'meals', 'ingredients']) { if (f && f !== k) continue; for (const x of S[k]) for (const h of x.history || []) ev.push({ k, x, h }); }
   ev.sort((a, b) => b.h.t - a.h.t);
   const sig = f + ev.length + (ev[0] ? ev[0].h.t : '') + Object.keys(S.names).length; if (sig === logSig) return; logSig = sig;
   $('#l-list').innerHTML = ev.length ? '<table class="stack"><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>العملية</th></tr></thead><tbody>' + ev.slice(0, 300).map(e =>
@@ -547,7 +614,7 @@ function renderLog() {
 let nameBusy = false;
 async function resolveNames() {
   if (!user || nameBusy || !user.profiles) return;
-  const ids = new Set(); for (const k of [...KINDS, 'counts', 'meals']) for (const x of S[k]) { if (x.by) ids.add(x.by); for (const h of x.history || []) if (h.by) ids.add(h.by); }
+  const ids = new Set(); for (const k of [...KINDS, 'counts', 'meals', 'ingredients']) for (const x of S[k]) { if (x.by) ids.add(x.by); for (const h of x.history || []) if (h.by) ids.add(h.by); }
   const miss = [...ids].filter(i => !(i in S.names)); if (!miss.length) return;
   nameBusy = true;
   try { const ps = await user.profiles(miss); for (const i of miss) S.names[i] = (ps && ps[i] && ps[i].name) || ''; } catch { for (const i of miss) S.names[i] = ''; }
@@ -621,7 +688,7 @@ async function exportPdf() {
 }
 async function backup() {
   const out = { exportedAt: new Date().toISOString(), config: S.config };
-  for (const k of [...KINDS, 'counts', 'meals']) { const s = await db.collection(k).get(); out[k] = s.docs.map(d => ({ id: d.id, ...d.data() })); }
+  for (const k of [...KINDS, 'counts', 'meals', 'ingredients']) { const s = await db.collection(k).get(); out[k] = s.docs.map(d => ({ id: d.id, ...d.data() })); }
   await save('نسخة احتياطية ' + today() + '.json', JSON.stringify(out, null, 1));
 }
 
@@ -709,16 +776,40 @@ $('#cfg-form').addEventListener('submit', e => { e.preventDefault(); guard($('#c
 
 ['ml-price', 'ml-cost'].forEach(i => $('#' + i).addEventListener('input', mlPrev));
 $('#ml-form').addEventListener('submit', e => { e.preventDefault(); guard($('#ml-save'), async () => {
-  const m = { name: $('#ml-name').value.trim(), price: $('#ml-price').value === '' ? '' : C.r2($('#ml-price').value), cost: $('#ml-cost').value === '' ? '' : C.r2($('#ml-cost').value) };
+  const rc = recipeNow(), rec = rc.lines.map(l => ({ ingId: l.ingId, qty: l.qty }));
+  const m = { name: $('#ml-name').value.trim(), price: $('#ml-price').value === '' ? '' : C.r2($('#ml-price').value), cost: rec.length ? rc.perMeal : ($('#ml-cost').value === '' ? '' : C.r2($('#ml-cost').value)), recipe: rec, yield: rc.yield, extra: rc.extra };
   const er = C.validateMeal(m); $('#ml-err').textContent = er.join(' • '); if (er.length) return;
   if (S.meals.some(x => !x.archived && x.name === m.name && (!editMeal || x.id !== editMeal.id))) { $('#ml-err').textContent = 'توجد وجبة بنفس الاسم.'; return; }
   if (editMeal) { await modify('meals', editMeal, m, 'تعديل'); toast('تم تعديل الوجبة.'); } else { await create('meals', { ...m, archived: false, order: S.meals.length }); toast('تمت إضافة ' + m.name + '.'); }
   resetMeal();
 }); });
 $('#ml-cancel').addEventListener('click', resetMeal);
+$('#ml-add').addEventListener('click', () => { recipe.push({ ingId: '', qty: '' }); $('#ml-rec').open = true; renderRecipe(); const s = $('#ml-rows .rrow:last-child select'); if (s) s.focus(); });
+$('#ml-rows').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; recipe.splice(Number(b.dataset.rm), 1); recKey = ''; renderRecipe(); });
+const recInput = e => { const row = e.target.closest('.rrow'); if (!row) return; recipe[Number(row.dataset.k)][e.target.dataset.f] = e.target.value; calcRecipe(); };
+$('#ml-rows').addEventListener('input', recInput); $('#ml-rows').addEventListener('change', recInput);
+['ml-yield', 'ml-extra'].forEach(i => $('#' + i).addEventListener('input', calcRecipe));
+['ig-qty', 'ig-price'].forEach(i => $('#' + i).addEventListener('input', igPrev)); $('#ig-unit').addEventListener('change', igPrev);
+$('#ig-cancel').addEventListener('click', resetIng);
+$('#ig-form').addEventListener('submit', e => { e.preventDefault(); guard($('#ig-save'), async () => {
+  const g = { name: $('#ig-name').value.trim(), unit: $('#ig-unit').value, packQty: Number($('#ig-qty').value), packPrice: C.r2($('#ig-price').value) };
+  const er = []; if (!g.name) er.push('اسم المكوّن مطلوب'); if (!(g.packQty > 0)) er.push('الكمية يجب أن تكون أكبر من صفر'); if ($('#ig-price').value === '' || !(g.packPrice >= 0)) er.push('أدخل سعر الشراء');
+  if (S.ingredients.some(x => !x.archived && x.name === g.name && (!editIng || x.id !== editIng.id))) er.push('يوجد مكوّن بنفس الاسم');
+  $('#ig-err').textContent = er.join(' • '); if (er.length) return;
+  if (editIng) {
+    const id = editIng.id; await modify('ingredients', editIng, g, 'تعديل السعر');
+    const n = await recostMeals(id); toast('تم تحديث ' + g.name + (n ? ' وتكلفة ' + n + ' وجبة' : '') + '.');
+  } else { await create('ingredients', { ...g, archived: false }); toast('تمت إضافة ' + g.name + '.'); }
+  resetIng();
+}); });
+$('#ig-list').addEventListener('click', e => {
+  const ei = e.target.closest('[data-ei]'), ai = e.target.closest('[data-ai]');
+  if (ei) { const i = S.ingredients.find(x => x.id === ei.dataset.ei); editIng = i; $('#ig-name').value = i.name; $('#ig-unit').value = i.unit; $('#ig-qty').value = i.packQty; $('#ig-price').value = i.packPrice; $('#ig-save').textContent = 'حفظ التعديل'; $('#ig-cancel').hidden = false; igPrev(); $('#ig-form').scrollIntoView({ block: 'start' }); }
+  if (ai) { const i = S.ingredients.find(x => x.id === ai.dataset.ai); guard(null, async () => { await modify('ingredients', i, { archived: !i.archived }, i.archived ? 'إرجاع' : 'حذف'); toast(i.archived ? 'أُرجع المكوّن.' : 'حُذف المكوّن من القائمة، وتبقى الوجبات التي تستعمله على سعره الأخير.'); }); }
+});
 $('#ml-list').addEventListener('click', e => {
   const em = e.target.closest('[data-em]'), am = e.target.closest('[data-am]');
-  if (em) { const m = S.meals.find(x => x.id === em.dataset.em); editMeal = m; $('#ml-name').value = m.name; $('#ml-price').value = m.price; $('#ml-cost').value = m.cost; $('#ml-h').textContent = 'تعديل وجبة: ' + m.name; $('#ml-cancel').hidden = false; mlPrev(); $('#ml-form').scrollIntoView({ block: 'start' }); }
+  if (em) { const m = S.meals.find(x => x.id === em.dataset.em); editMeal = m; $('#ml-name').value = m.name; $('#ml-price').value = m.price; $('#ml-cost').value = m.cost; recipe = (m.recipe || []).map(r => ({ ...r })); $('#ml-yield').value = m.yield || 1; $('#ml-extra').value = m.extra || ''; $('#ml-rec').open = recipe.length > 0; recKey = ''; renderRecipe(); $('#ml-h').textContent = 'تعديل وجبة: ' + m.name; $('#ml-cancel').hidden = false; mlPrev(); $('#ml-form').scrollIntoView({ block: 'start' }); }
   if (am) { const m = S.meals.find(x => x.id === am.dataset.am); guard(null, async () => { await modify('meals', m, { archived: !m.archived }, m.archived ? 'إرجاع' : 'حذف من القائمة'); toast(m.archived ? 'أُرجعت الوجبة.' : 'حُذفت الوجبة من قائمة البيع (المبيعات السابقة محفوظة).'); }); }
 });
 
@@ -733,7 +824,7 @@ $('#logout').addEventListener('click', () => self.AppDB.logout());
 $('#l-import').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; guard(null, async () => {
   if (!me.owner) { toast('الاستيراد من صلاحية المالك فقط.', true); return; }
   let j; try { j = JSON.parse(await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsText(f); })); } catch { toast('الملف ليس نسخة احتياطية صالحة.', true); return; }
-  const rows = []; for (const k of [...KINDS, 'counts', 'meals']) for (const x of j[k] || []) { const { id, ...d } = x; if (id) rows.push({ col: k, id, data: d }); }
+  const rows = []; for (const k of [...KINDS, 'counts', 'meals', 'ingredients']) for (const x of j[k] || []) { const { id, ...d } = x; if (id) rows.push({ col: k, id, data: d }); }
   if (j.config) rows.push({ col: 'config', id: 'main', data: { ...j.config, ownerId: me.id } });
   const ok = await ask('استيراد نسخة احتياطية', '<p>سيتم استيراد ' + rows.length + ' سجلاً. السجلات الموجودة بنفس المعرّف تُستبدل، والباقي يبقى كما هو.</p>', false, 'استيراد');
   if (!ok) return; await self.AppDB.db().importAll(rows); toast('تم استيراد ' + rows.length + ' سجلاً.');

@@ -106,7 +106,7 @@
       rows.forEach(function (r) { col(r.col)[r.id] = r.data; });
       loaded = true;
       Object.keys(cache).forEach(fire);
-      ['config', 'meals', 'counts', 'sales', 'expenses', 'withdrawals', 'moves'].forEach(function (c) { col(c); fire(c); });
+      ['config', 'meals', 'ingredients', 'counts', 'sales', 'expenses', 'withdrawals', 'moves'].forEach(function (c) { col(c); fire(c); });
     });
   }
   function subscribe() {
@@ -143,7 +143,7 @@
   function show(id) { ['#au-setup', '#au-login'].forEach(function (s) { $(s).hidden = s !== id; }); $('#auth').hidden = !id; }
   function msg(t, bad) { var m = $('#au-msg'); m.textContent = t || ''; m.className = bad ? 'bad' : 'mut'; }
   function connect(url, key) {
-    var inf = $('#au-info'); if (inf) inf.textContent = 'v4 • ' + url + ' • ' + key.slice(0, 14) + '…';
+    var inf = $('#au-info'); if (inf) inf.textContent = 'v5 • ' + url + ' • ' + key.slice(0, 14) + '…';
     sb = self.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
     return sb.auth.getSession().then(function (r) {
       session = r.data && r.data.session;
