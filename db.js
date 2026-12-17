@@ -143,6 +143,7 @@
   function show(id) { ['#au-setup', '#au-login'].forEach(function (s) { $(s).hidden = s !== id; }); $('#auth').hidden = !id; }
   function msg(t, bad) { var m = $('#au-msg'); m.textContent = t || ''; m.className = bad ? 'bad' : 'mut'; }
   function connect(url, key) {
+    var inf = $('#au-info'); if (inf) inf.textContent = 'v3 • ' + url + ' • ' + key.slice(0, 14) + '…';
     sb = self.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
     return sb.auth.getSession().then(function (r) {
       session = r.data && r.data.session;
